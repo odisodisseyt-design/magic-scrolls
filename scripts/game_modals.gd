@@ -6,7 +6,7 @@ extends RefCounted
 # - Pause Menu (opened by gear icon or Android Back button)
 # - Settings Panel (music/SFX sliders, haptics toggle, text speed toggle -> user://settings.cfg)
 # - Book of Knowledge ("Книга знаний": runes, scroll presets, customer feedback)
-# - End-of-Day Ledger ("РС‚РѕРіРё дня": earnings, upkeep, net profit, reputation delta, town rumor)
+# - End-of-Day Ledger ("Итоги дня": earnings, upkeep, net profit, reputation delta, town rumor)
 # - Confirmation Dialog (new game overwrite / quit confirmation)
 
 
@@ -127,7 +127,7 @@ class MainMenuScreen extends Control:
 		title_hb.add_child(scroll_ico)
 
 		var title := Label.new()
-		title.text = "РњРђР“РРЇ РЎР’РРўРљРћР’"
+		title.text = "МАГИЯ СВИТКОВ"
 		title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		title.add_theme_font_override("font", UITheme.get_font_bold())
 		title.add_theme_font_size_override("font_size", 42)
@@ -620,7 +620,7 @@ class KnowledgeBookModal extends ColorRect:
 
 			var defaults: Array[Dictionary] = [
 				{"name": "Тихий нагрев замка", "formula": "Сосуд маны → Фокус → Огонь (или Тишина → Толчок)"},
-				{"name": "Сигнал для сторожа", "formula": "Тепло тела / РСЃРєСЂР° движения в†’ Звук или Свет"},
+				{"name": "Сигнал для сторожа", "formula": "Тепло тела / Искра движения → Звук или Свет"},
 				{"name": "Уютный свет подпола", "formula": "Лунный свет → Мягкость → Свет"},
 				{"name": "Бережная сушка трав", "formula": "Сердцевина угля → Тишина → Мягкость → Огонь / Ветер"},
 			]
@@ -668,7 +668,7 @@ class KnowledgeBookModal extends ColorRect:
 			if bool(milestones.get("finale_seen", false)):
 				ms_lines.append("• Побег со Шпиля завершён — идёт вольная бесконечная жизнь!")
 			if ms_lines.is_empty():
-				ms_lines.append("вЂў РСЃС‚РѕСЂРёСЏ только начинается вЂ” обживайтесь в лавке и знакомьтесь с соседями.")
+				ms_lines.append("• История только начинается — обживайтесь в лавке и знакомьтесь с соседями.")
 			_add_note_card("📜 Вехи хроники", "\n".join(ms_lines))
 		else:
 			if _feedback_ref.is_empty():
@@ -763,7 +763,7 @@ class DaySummaryModal extends ColorRect:
 		card.add_child(vb)
 
 		_title_lbl = Label.new()
-		_title_lbl.text = "РС‚РѕРіРё дня 1"
+		_title_lbl.text = "Итоги дня 1"
 		_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_title_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_title_lbl.add_theme_font_override("font", UITheme.get_font_bold())
@@ -818,9 +818,9 @@ class DaySummaryModal extends ColorRect:
 
 	func show_summary(day_num: int, earned: int, upkeep: int, net: int, rep_delta: float, cur_rep: float, rumor: String, act_badge: String = "") -> void:
 		if act_badge.is_empty():
-			_title_lbl.text = "РС‚РѕРіРё дня %d" % day_num
+			_title_lbl.text = "Итоги дня %d" % day_num
 		else:
-			_title_lbl.text = "РС‚РѕРіРё дня %d В· %s" % [day_num, act_badge]
+			_title_lbl.text = "Итоги дня %d · %s" % [day_num, act_badge]
 		var net_sign := "+" if net >= 0 else ""
 		var rep_sign := "+" if rep_delta >= 0.0 else ""
 		_ledger_lbl.text = (

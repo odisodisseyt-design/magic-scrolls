@@ -1309,7 +1309,7 @@ func _build_bottom_panel(parent: Control) -> void:
 
 	var categories: Array[Dictionary] = [
 		{"id": "all", "label": "Все (%d)" % RuneData.get_category_count("all"), "stretch": 0.80},
-		{"id": RuneData.CAT_SOURCE, "label": "РСЃС‚РѕС‡РЅРёРєРё (%d)" % RuneData.get_category_count(RuneData.CAT_SOURCE), "stretch": 1.15},
+		{"id": RuneData.CAT_SOURCE, "label": "Источники (%d)" % RuneData.get_category_count(RuneData.CAT_SOURCE), "stretch": 1.15},
 		{"id": RuneData.CAT_MODIFIER, "label": "Модификаторы (%d)" % RuneData.get_category_count(RuneData.CAT_MODIFIER), "stretch": 1.40},
 		{"id": RuneData.CAT_EFFECT, "label": "Эффекты (%d)" % RuneData.get_category_count(RuneData.CAT_EFFECT), "stretch": 1.05},
 	]
@@ -1360,7 +1360,7 @@ func _build_bottom_panel(parent: Control) -> void:
 
 	var scroll_step: int = 310
 	var left_scroll_btn := Button.new()
-	left_scroll_btn.text = "вЂ№"
+	left_scroll_btn.text = "‹"
 	left_scroll_btn.custom_minimum_size = Vector2(38 if is_touch else 34, 92)
 	left_scroll_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	UITheme.style_button(left_scroll_btn, Color("#3a2216"), UITheme.COL_BORDER_GOLD, 24, UITheme.COL_GOLD)
@@ -1371,7 +1371,7 @@ func _build_bottom_panel(parent: Control) -> void:
 	tray_row.add_child(_tray_scroll)
 
 	var right_scroll_btn := Button.new()
-	right_scroll_btn.text = "вЂє"
+	right_scroll_btn.text = "›"
 	right_scroll_btn.custom_minimum_size = Vector2(38 if is_touch else 34, 92)
 	right_scroll_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	UITheme.style_button(right_scroll_btn, Color("#3a2216"), UITheme.COL_BORDER_GOLD, 24, UITheme.COL_GOLD)
@@ -1696,7 +1696,7 @@ func _build_help_modal(parent: CanvasLayer) -> void:
 	vb.add_child(h)
 
 	var body := Label.new()
-	body.text = "1. Выбери руну в лотке внизу и нажми на клетку свитка (или перетащи её).\n2. Соедини РРЎРўРћР§РќРРљ (бирюзовая) в†’ РњРћР”РР¤РРљРђРўРћР Р« (золотые) в†’ ЭФФЕКТ (оранжевые) по стрелкам.\n3. Нажми на уже поставленную руну, чтобы повернуть стрелку на 90В°. Нажми В«Г—В» (или ПКМ), чтобы убрать её.\n4. Следи за «Тегами свитка» под сеткой вЂ” они показывают реальное действие схемы!\n5. Кнопка «Проверить» запускает пробный импульс, а во время грозы руны воды и молнии усиливаются!"
+	body.text = "1. Выбери руну в лотке внизу и нажми на клетку свитка (или перетащи её).\n2. Соедини ИСТОЧНИК (бирюзовая) → МОДИФИКАТОРЫ (золотые) → ЭФФЕКТ (оранжевые) по стрелкам.\n3. Нажми на уже поставленную руну, чтобы повернуть стрелку на 90В°. Нажми «Г—» (или ПКМ), чтобы убрать её.\n4. Следи за «Тегами свитка» под сеткой — они показывают реальное действие схемы!\n5. Кнопка «Проверить» запускает пробный импульс, а во время грозы руны воды и молнии усиливаются!"
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	body.add_theme_font_override("font", UITheme.get_font_regular())
@@ -2173,7 +2173,7 @@ func _on_hourglass_hint_clicked() -> void:
 		return
 	audio.play_sfx("hourglass_sand")
 	SaveManager.trigger_haptic(22)
-	var hint_ru: String = String(current_customer.get("hint", "Попробуйте соединить РСЃС‚РѕС‡РЅРёРє, Модификатор и Эффект."))
+	var hint_ru: String = String(current_customer.get("hint", "Попробуйте соединить Источник, Модификатор и Эффект."))
 	_hint_used_for_customer = true
 	_show_toast("⏳ Подсказка часов: " + hint_ru, UITheme.COL_GOLD)
 
@@ -2719,7 +2719,7 @@ func _rebuild_output_tags() -> void:
 	var tags: Array = last_eval.get("tags", [])
 	if tags.is_empty():
 		var empty_lbl := Label.new()
-		empty_lbl.text = "Соедините РСЃС‚РѕС‡РЅРёРє в†’ Модификаторы в†’ Эффект"
+		empty_lbl.text = "Соедините Источник → Модификаторы → Эффект"
 		empty_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		empty_lbl.add_theme_font_override("font", UITheme.get_font_regular())
 		empty_lbl.add_theme_font_size_override("font_size", 14)
@@ -2750,7 +2750,7 @@ func _on_test_pressed() -> void:
 		audio.play_sfx("fail")
 		SaveManager.trigger_haptic(40)
 		_hands_anim.play_inspect_scroll(grid_rect, false)
-		_show_toast("Схема не замкнута! Проведите стрелку от РСЃС‚РѕС‡РЅРёРєР° к Эффекту.", UITheme.COL_BAD)
+		_show_toast("Схема не замкнута! Проведите стрелку от Источника к Эффекту.", UITheme.COL_BAD)
 		return
 	audio.play_sfx("test")
 	SaveManager.trigger_haptic(25)
@@ -3201,7 +3201,7 @@ func _on_morning_letters_claimed(total_gold: int, total_rep: float) -> void:
 	if not night_buff_note.is_empty():
 		_show_toast("✦ Ночной знак: " + night_buff_note, UITheme.COL_GOLD)
 	elif not active_town_event.is_empty():
-		_show_toast("%s %s вЂ” %s" % [String(active_town_event["icon"]), String(active_town_event["title"]), String(active_town_event["short"])], UITheme.COL_GOLD)
+		_show_toast("%s %s — %s" % [String(active_town_event["icon"]), String(active_town_event["title"]), String(active_town_event["short"])], UITheme.COL_GOLD)
 
 func _load_next_customer(play_entrance_anim: bool) -> void:
 	if customer_queue.is_empty():
@@ -3217,10 +3217,10 @@ func _load_next_customer(play_entrance_anim: bool) -> void:
 	var prefix: String = NarrativeSystems.get_returning_dialogue_prefix(char_id, hist, aff)
 
 	_customer_name_lbl.text = String(current_customer.get("name", "Горожанин"))
-	_customer_role_lbl.text = "вЂ” " + String(current_customer.get("role", ""))
+	_customer_role_lbl.text = "— " + String(current_customer.get("role", ""))
 	if _customer_affinity_lbl != null:
 		_customer_affinity_lbl.text = NarrativeSystems.get_affinity_badge_ru(aff)
-	_speech_full_text = "В«" + prefix + String(current_customer.get("request", "")) + "В»"
+	_speech_full_text = "«" + prefix + String(current_customer.get("request", "")) + "»"
 	var base_fs: int = 16 if is_touch else 15
 	if _speech_full_text.length() > 260:
 		base_fs = 13
