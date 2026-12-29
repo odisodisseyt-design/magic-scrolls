@@ -1,4 +1,4 @@
-﻿class_name GameModals
+class_name GameModals
 extends RefCounted
 
 # Modular Russian-language UI screens and overlays for "РњР°РіРёСЏ РЎРІРёС‚РєРѕРІ":
@@ -158,23 +158,23 @@ class MainMenuScreen extends Control:
 		btn_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		vb.add_child(btn_box)
 
-		_continue_btn = _make_menu_btn("РџСЂРѕРґРѕР»Р¶РёС‚СЊ", Color("#5c3d18"), UITheme.COL_GOLD, Color("#fff7dc"))
+		_continue_btn = _make_menu_btn("Продолжить", Color("#5c3d18"), UITheme.COL_GOLD, Color("#fff7dc"))
 		_continue_btn.pressed.connect(func() -> void: continue_requested.emit())
 		btn_box.add_child(_continue_btn)
 
-		var new_btn := _make_menu_btn("РќРѕРІР°СЏ РёРіСЂР°", Color("#4a2b18"), UITheme.COL_BORDER_GOLD, UITheme.COL_TEXT_LIGHT)
+		var new_btn := _make_menu_btn("Новая игра", Color("#4a2b18"), UITheme.COL_BORDER_GOLD, UITheme.COL_TEXT_LIGHT)
 		new_btn.pressed.connect(func() -> void: new_game_requested.emit())
 		btn_box.add_child(new_btn)
 
-		var book_btn := _make_menu_btn("РљРЅРёРіР° Р·РЅР°РЅРёР№", Color("#243942"), UITheme.COL_CYAN, Color("#e4ffff"))
+		var book_btn := _make_menu_btn("Книга знаний", Color("#243942"), UITheme.COL_CYAN, Color("#e4ffff"))
 		book_btn.pressed.connect(func() -> void: knowledge_requested.emit())
 		btn_box.add_child(book_btn)
 
-		var set_btn := _make_menu_btn("РќР°СЃС‚СЂРѕР№РєРё", Color("#3a2418"), UITheme.COL_BORDER_GOLD, UITheme.COL_TEXT_LIGHT)
+		var set_btn := _make_menu_btn("Настройки", Color("#3a2418"), UITheme.COL_BORDER_GOLD, UITheme.COL_TEXT_LIGHT)
 		set_btn.pressed.connect(func() -> void: settings_requested.emit())
 		btn_box.add_child(set_btn)
 
-		var quit_btn := _make_menu_btn("Р’С‹Р№С‚Рё РёР· РёРіСЂС‹", Color("#471b19"), Color("#b84b44"), Color("#ffdcd8"))
+		var quit_btn := _make_menu_btn("Выйти из игры", Color("#471b19"), Color("#b84b44"), Color("#ffdcd8"))
 		quit_btn.pressed.connect(func() -> void: quit_requested.emit())
 		btn_box.add_child(quit_btn)
 
@@ -236,7 +236,7 @@ class PauseModal extends ColorRect:
 		card.add_child(vb)
 
 		var hdr := Label.new()
-		hdr.text = "РџР°СѓР·Р°"
+		hdr.text = "Пауза"
 		hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		hdr.add_theme_font_override("font", UITheme.get_font_bold())
@@ -244,19 +244,19 @@ class PauseModal extends ColorRect:
 		hdr.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		vb.add_child(hdr)
 
-		var b_res := _btn("РџСЂРѕРґРѕР»Р¶РёС‚СЊ", Color("#5c3d18"), UITheme.COL_GOLD)
+		var b_res := _btn("Продолжить", Color("#5c3d18"), UITheme.COL_GOLD)
 		b_res.pressed.connect(func() -> void: resume_requested.emit())
 		vb.add_child(b_res)
 
-		var b_book := _btn("РљРЅРёРіР° Р·РЅР°РЅРёР№", Color("#243942"), UITheme.COL_CYAN)
+		var b_book := _btn("Книга знаний", Color("#243942"), UITheme.COL_CYAN)
 		b_book.pressed.connect(func() -> void: knowledge_requested.emit())
 		vb.add_child(b_book)
 
-		var b_set := _btn("РќР°СЃС‚СЂРѕР№РєРё", Color("#3d2518"), UITheme.COL_BORDER_GOLD)
+		var b_set := _btn("Настройки", Color("#3d2518"), UITheme.COL_BORDER_GOLD)
 		b_set.pressed.connect(func() -> void: settings_requested.emit())
 		vb.add_child(b_set)
 
-		var b_menu := _btn("РЎРѕС…СЂР°РЅРёС‚СЊ Рё РІ РіР»Р°РІРЅРѕРµ РјРµРЅСЋ", Color("#4a1c19"), Color("#c7544a"))
+		var b_menu := _btn("Сохранить и в меню", Color("#4a1c19"), Color("#c7544a"))
 		b_menu.pressed.connect(func() -> void: save_and_menu_requested.emit())
 		vb.add_child(b_menu)
 
