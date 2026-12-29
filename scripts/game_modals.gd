@@ -1,12 +1,12 @@
 class_name GameModals
 extends RefCounted
 
-# Modular Russian-language UI screens and overlays for "РњР°РіРёСЏ РЎРІРёС‚РєРѕРІ":
+# Modular Russian-language UI screens and overlays for "Магия Свитков":
 # - Full-screen animated Main Menu (cozy shop background, flickering candles, sleeping cat, dust motes)
 # - Pause Menu (opened by gear icon or Android Back button)
 # - Settings Panel (music/SFX sliders, haptics toggle, text speed toggle -> user://settings.cfg)
-# - Book of Knowledge ("РљРЅРёРіР° Р·РЅР°РЅРёР№": runes, scroll presets, customer feedback)
-# - End-of-Day Ledger ("РС‚РѕРіРё РґРЅСЏ": earnings, upkeep, net profit, reputation delta, town rumor)
+# - Book of Knowledge ("Книга знаний": runes, scroll presets, customer feedback)
+# - End-of-Day Ledger ("РС‚РѕРіРё дня": earnings, upkeep, net profit, reputation delta, town rumor)
 # - Confirmation Dialog (new game overwrite / quit confirmation)
 
 
@@ -137,7 +137,7 @@ class MainMenuScreen extends Control:
 		title_hb.add_child(title)
 
 		var sub := Label.new()
-		sub.text = "РЈСЋС‚РЅР°СЏ Р»Р°РІРєР° СЂСѓРЅРЅРѕРіРѕ РјР°СЃС‚РµСЂР°"
+		sub.text = "Уютная лавка рунного мастера"
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		sub.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		sub.add_theme_font_override("font", UITheme.get_font_regular())
@@ -305,7 +305,7 @@ class SettingsModal extends ColorRect:
 		card.add_child(vb)
 
 		var hdr := Label.new()
-		hdr.text = "РќР°СЃС‚СЂРѕР№РєРё"
+		hdr.text = "Настройки"
 		hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		hdr.add_theme_font_override("font", UITheme.get_font_bold())
@@ -314,7 +314,7 @@ class SettingsModal extends ColorRect:
 		vb.add_child(hdr)
 
 		# Music slider
-		vb.add_child(_lbl("Р“СЂРѕРјРєРѕСЃС‚СЊ РјСѓР·С‹РєРё"))
+		vb.add_child(_lbl("Громкость музыки"))
 		_music_slider = HSlider.new()
 		_music_slider.min_value = 0.0
 		_music_slider.max_value = 1.0
@@ -327,7 +327,7 @@ class SettingsModal extends ColorRect:
 		vb.add_child(_music_slider)
 
 		# SFX slider
-		vb.add_child(_lbl("Р“СЂРѕРјРєРѕСЃС‚СЊ СЌС„С„РµРєС‚РѕРІ"))
+		vb.add_child(_lbl("Громкость эффектов"))
 		_sfx_slider = HSlider.new()
 		_sfx_slider.min_value = 0.0
 		_sfx_slider.max_value = 1.0
@@ -366,7 +366,7 @@ class SettingsModal extends ColorRect:
 		vb.add_child(sep)
 
 		var upd_hdr := Label.new()
-		upd_hdr.text = "РћР±РЅРѕРІР»РµРЅРёСЏ"
+		upd_hdr.text = "Обновления"
 		upd_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		upd_hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		upd_hdr.add_theme_font_override("font", UITheme.get_font_bold())
@@ -387,7 +387,7 @@ class SettingsModal extends ColorRect:
 		ch_row.add_theme_constant_override("separation", 10)
 		vb.add_child(ch_row)
 
-		var ch_lbl := _lbl("РљР°РЅР°Р»:")
+		var ch_lbl := _lbl("Канал:")
 		ch_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ch_row.add_child(ch_lbl)
 
@@ -395,8 +395,8 @@ class SettingsModal extends ColorRect:
 		_channel_opt.custom_minimum_size = Vector2(260, 48)
 		_channel_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_channel_opt.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		_channel_opt.add_item("Р РµР»РёР·", 0)
-		_channel_opt.add_item("Р”РµР±Р°Рі (РґР»СЏ С‚РµСЃС‚Р°)", 1)
+		_channel_opt.add_item("Релиз", 0)
+		_channel_opt.add_item("Дебаг (для теста)", 1)
 		_channel_opt.item_selected.connect(func(idx: int) -> void:
 			SaveManager.update_channel = "debug" if idx == 1 else "release"
 			_refresh_toggles()
@@ -404,7 +404,7 @@ class SettingsModal extends ColorRect:
 		ch_row.add_child(_channel_opt)
 
 		_check_update_btn = Button.new()
-		_check_update_btn.text = "РџСЂРѕРІРµСЂРёС‚СЊ РѕР±РЅРѕРІР»РµРЅРёСЏ"
+		_check_update_btn.text = "Проверить обновления"
 		_check_update_btn.custom_minimum_size = Vector2(0, 54)
 		_check_update_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		UITheme.style_button(_check_update_btn, Color("#2a3a46"), UITheme.COL_CYAN, 20, UITheme.COL_TEXT_LIGHT)
@@ -424,7 +424,7 @@ class SettingsModal extends ColorRect:
 		vb.add_child(_update_status)
 
 		var close_btn := Button.new()
-		close_btn.text = "РЎРѕС…СЂР°РЅРёС‚СЊ Рё Р·Р°РєСЂС‹С‚СЊ"
+		close_btn.text = "Сохранить и закрыть"
 		close_btn.custom_minimum_size = Vector2(280, 62)
 		close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		close_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -450,16 +450,16 @@ class SettingsModal extends ColorRect:
 		_music_slider.set_value_no_signal(SaveManager.music_volume)
 		_sfx_slider.set_value_no_signal(SaveManager.sfx_volume)
 		_channel_opt.select(1 if SaveManager.update_channel == "debug" else 0)
-		set_update_status("РўРµРєСѓС‰Р°СЏ РІРµСЂСЃРёСЏ: %s" % str(ProjectSettings.get_setting("application/config/version", "1.0")))
+		set_update_status("Текущая версия: %s" % str(ProjectSettings.get_setting("application/config/version", "1.0")))
 		_refresh_toggles()
 		visible = true
 
 	func _refresh_toggles() -> void:
-		_haptic_btn.text = "Р’РёР±СЂР°С†РёСЏ: " + ("Р’РљР›" if SaveManager.haptics_enabled else "Р’Р«РљР›")
+		_haptic_btn.text = "Вибрация: " + ("ВКЛ" if SaveManager.haptics_enabled else "ВЫКЛ")
 		UITheme.style_button(_haptic_btn, Color("#244234") if SaveManager.haptics_enabled else Color("#3b261e"), UITheme.COL_GOOD if SaveManager.haptics_enabled else UITheme.COL_BORDER_DIM, 20, UITheme.COL_TEXT_LIGHT)
-		_speed_btn.text = "РЎРєРѕСЂРѕСЃС‚СЊ С‚РµРєСЃС‚Р°: " + ("Р‘Р«РЎРўР РђРЇ" if SaveManager.fast_text else "РћР‘Р«Р§РќРђРЇ")
+		_speed_btn.text = "Скорость текста: " + ("БЫСТРАЯ" if SaveManager.fast_text else "ОБЫЧНАЯ")
 		UITheme.style_button(_speed_btn, Color("#223a46") if SaveManager.fast_text else Color("#3b261e"), UITheme.COL_CYAN if SaveManager.fast_text else UITheme.COL_BORDER_DIM, 20, UITheme.COL_TEXT_LIGHT)
-		_silent_update_btn.text = "Р‘РµСЃС€СѓРјРЅС‹Рµ РѕР±РЅРѕРІР»РµРЅРёСЏ: " + ("Р’РљР›" if SaveManager.silent_updates else "Р’Р«РљР›")
+		_silent_update_btn.text = "Бесшумные обновления: " + ("ВКЛ" if SaveManager.silent_updates else "ВЫКЛ")
 		UITheme.style_button(_silent_update_btn, Color("#244234") if SaveManager.silent_updates else Color("#3b261e"), UITheme.COL_GOOD if SaveManager.silent_updates else UITheme.COL_BORDER_DIM, 20, UITheme.COL_TEXT_LIGHT)
 
 	func set_update_status(text: String, is_error: bool = false) -> void:
@@ -472,7 +472,8 @@ class SettingsModal extends ColorRect:
 		if _check_update_btn == null:
 			return
 		_check_update_btn.disabled = busy
-		_check_update_btn.text = "РџСЂРѕРІРµСЂРєР°..." if busy else "РџСЂРѕРІРµСЂРёС‚СЊ РѕР±РЅРѕРІР»РµРЅРёСЏ"
+		_check_update_btn.text = "Проверка..." if busy else "Проверить обновления"
+
 
 class KnowledgeBookModal extends ColorRect:
 	signal closed()
@@ -510,7 +511,7 @@ class KnowledgeBookModal extends ColorRect:
 		card.add_child(vb)
 
 		var hdr := Label.new()
-		hdr.text = "РљРЅРёРіР° Р·РЅР°РЅРёР№ СЂСѓРЅРѕР»РѕРіР°"
+		hdr.text = "Книга знаний рунолога"
 		hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		hdr.add_theme_font_override("font", UITheme.get_font_bold())
@@ -522,7 +523,7 @@ class KnowledgeBookModal extends ColorRect:
 		tabs.add_theme_constant_override("separation", 6)
 		vb.add_child(tabs)
 
-		for tdef in [{"id": "runes", "t": "Р СѓРЅС‹"}, {"id": "presets", "t": "РЎС…РµРјС‹"}, {"id": "feedback", "t": "РћС‚Р·С‹РІС‹"}, {"id": "chronicle", "t": "РҐСЂРѕРЅРёРєР°"}]:
+		for tdef in [{"id": "runes", "t": "Руны"}, {"id": "presets", "t": "Схемы"}, {"id": "feedback", "t": "Отзывы"}, {"id": "chronicle", "t": "Хроника"}]:
 			var tid: String = String(tdef["id"])
 			var b := Button.new()
 			b.text = String(tdef["t"])
@@ -544,7 +545,7 @@ class KnowledgeBookModal extends ColorRect:
 		scroll.add_child(_content_vb)
 
 		var close_btn := Button.new()
-		close_btn.text = "Р—Р°РєСЂС‹С‚СЊ РєРЅРёРіСѓ"
+		close_btn.text = "Закрыть книгу"
 		close_btn.custom_minimum_size = Vector2(240, 56)
 		close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		close_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -609,7 +610,7 @@ class KnowledgeBookModal extends ColorRect:
 			if _can_edit_presets:
 				var save_btn := Button.new()
 				var can_save_more: bool = _presets_ref.size() < _max_presets
-				save_btn.text = "в… РЎРѕС…СЂР°РЅРёС‚СЊ С‚РµРєСѓС‰СѓСЋ СЃС…РµРјСѓ СЃ РІРµСЂСЃС‚Р°РєР° (%d / %d)" % [_presets_ref.size(), _max_presets]
+				save_btn.text = "в… Сохранить текущую схему с верстака (%d / %d)" % [_presets_ref.size(), _max_presets]
 				save_btn.custom_minimum_size = Vector2(0, 50)
 				save_btn.disabled = not can_save_more
 				save_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -618,10 +619,10 @@ class KnowledgeBookModal extends ColorRect:
 				_content_vb.add_child(save_btn)
 
 			var defaults: Array[Dictionary] = [
-				{"name": "РўРёС…РёР№ РЅР°РіСЂРµРІ Р·Р°РјРєР°", "formula": "РЎРѕСЃСѓРґ РјР°РЅС‹ в†’ Р¤РѕРєСѓСЃ в†’ РћРіРѕРЅСЊ (РёР»Рё РўРёС€РёРЅР° в†’ РўРѕР»С‡РѕРє)"},
-				{"name": "РЎРёРіРЅР°Р» РґР»СЏ СЃС‚РѕСЂРѕР¶Р°", "formula": "РўРµРїР»Рѕ С‚РµР»Р° / РСЃРєСЂР° РґРІРёР¶РµРЅРёСЏ в†’ Р—РІСѓРє РёР»Рё РЎРІРµС‚"},
-				{"name": "РЈСЋС‚РЅС‹Р№ СЃРІРµС‚ РїРѕРґРїРѕР»Р°", "formula": "Р›СѓРЅРЅС‹Р№ СЃРІРµС‚ в†’ РњСЏРіРєРѕСЃС‚СЊ в†’ РЎРІРµС‚"},
-				{"name": "Р‘РµСЂРµР¶РЅР°СЏ СЃСѓС€РєР° С‚СЂР°РІ", "formula": "РЎРµСЂРґС†РµРІРёРЅР° СѓРіР»СЏ в†’ РўРёС€РёРЅР° в†’ РњСЏРіРєРѕСЃС‚СЊ в†’ РћРіРѕРЅСЊ / Р’РµС‚РµСЂ"},
+				{"name": "Тихий нагрев замка", "formula": "Сосуд маны → Фокус → Огонь (или Тишина → Толчок)"},
+				{"name": "Сигнал для сторожа", "formula": "Тепло тела / РСЃРєСЂР° движения в†’ Звук или Свет"},
+				{"name": "Уютный свет подпола", "formula": "Лунный свет → Мягкость → Свет"},
+				{"name": "Бережная сушка трав", "formula": "Сердцевина угля → Тишина → Мягкость → Огонь / Ветер"},
 			]
 			for d in defaults:
 				_add_note_card("вњ¦ " + String(d["name"]), String(d["formula"]))
@@ -630,9 +631,9 @@ class KnowledgeBookModal extends ColorRect:
 				if p is Dictionary:
 					var has_grid: bool = p.has("grid") and p["grid"] is Array and not (p["grid"] as Array).is_empty()
 					if _can_edit_presets and has_grid:
-						_add_preset_card(idx, String(p.get("name", "РЎРІРёС‚РѕРє")), String(p.get("formula", "")))
+						_add_preset_card(idx, String(p.get("name", "Свиток")), String(p.get("formula", "")))
 					else:
-						_add_note_card("в… " + String(p.get("name", "РЎРІРёС‚РѕРє")), String(p.get("formula", "")))
+						_add_note_card("в… " + String(p.get("name", "Свиток")), String(p.get("formula", "")))
 		elif tid == "chronicle":
 			var s_day: int = int(_story_info_ref.get("day", 1))
 			var s_act: int = int(_story_info_ref.get("act", 1))
@@ -640,43 +641,43 @@ class KnowledgeBookModal extends ColorRect:
 			var town_aff: int = int(_story_info_ref.get("town_affinity", 0))
 			var milestones: Dictionary = _story_info_ref.get("milestones", {})
 			_add_note_card(
-				"вњ¦ РџРѕР±РµРі СЃРѕ РЁРїРёР»СЏ В· Р”РµРЅСЊ %d (%s)" % [s_day, StoryCampaign.get_act_title_ru(s_act)],
-				"Р‘С‹РІС€РёР№ РџРµСЂРІС‹Р№ РђСЂС…РёРјР°Рі СЃРјРµРЅРёР» РёРЅС‚СЂРёРіРё СЃС‚РѕР»РёС†С‹ РЅР° С‚РёС…СѓСЋ Р»Р°РІРєСѓ РІ РўРёС…РѕРІРѕРґСЊРµ вЂ” Рё РЅР° СЂС‹Р¶РµРіРѕ СЃРѕСЃРµРґР°, РєРѕС‚РѕСЂС‹Р№ СѓР¶Рµ Р¶РёР» РЅР° РїСЂРёР»Р°РІРєРµ."
+				"✦ Побег со Шпиля · День %d (%s)" % [s_day, StoryCampaign.get_act_title_ru(s_act)],
+				"Бывший Первый Архимаг сменил интриги столицы на тихую лавку в Тиховодье — и на рыжего соседа, который уже жил на прилавке."
 			)
 			_add_note_card(
-				"рџђѕ Р С‹Р¶РёР№ СЃРѕСЃРµРґ: %s (%d)" % [StoryCampaign.get_cat_affinity_label(cat_aff), cat_aff],
-				"Р“Р»Р°РґСЊС‚Рµ РєРѕС‚Р° РЅР° РїСЂРёР»Р°РІРєРµ Рё РїСЂРёСЃР»СѓС€РёРІР°Р№С‚РµСЃСЊ Рє РµРіРѕ РЅРѕС‡РЅС‹Рј РЅР°С…РѕРґРєР°Рј вЂ” РѕРЅ Р·РЅР°РµС‚ СЌС‚РѕС‚ РґРѕРј Р»СѓС‡С€Рµ РІСЃРµС…."
+				"🐾 Рыжий сосед: %s (%d)" % [StoryCampaign.get_cat_affinity_label(cat_aff), cat_aff],
+				"Гладьте кота на прилавке и прислушивайтесь к его ночным находкам — он знает этот дом лучше всех."
 			)
 			_add_note_card(
-				"рџЏ Р”РѕРІРµСЂРёРµ РўРёС…РѕРІРѕРґСЊСЏ: %s (%d)" % [StoryCampaign.get_town_affinity_label(town_aff), town_aff],
-				"Р”РѕР±СЂС‹Рµ СЃРІРёС‚РєРё, СЃРєРёРґРєРё РґР»СЏ СЃРІРѕРёС… Рё СѓС‡Р°СЃС‚РёРµ РІ Р¶РёР·РЅРё РіРѕСЂРѕРґРєР° СѓРєСЂРµРїР»СЏСЋС‚ РІР°С€Сѓ СЃР»Р°РІСѓ РЅР° РѕРєСЂР°РёРЅРµ."
+				"рџЏ Доверие Тиховодья: %s (%d)" % [StoryCampaign.get_town_affinity_label(town_aff), town_aff],
+				"Добрые свитки, скидки для своих и участие в жизни городка укрепляют вашу славу на окраине."
 			)
 			var ms_lines: Array[String] = []
 			if bool(milestones.get("night_owl_done", false)):
-				ms_lines.append("вЂў РљР°Р·С‘РЅРЅР°СЏ СЃРѕРІР° СЃРѕ РЁРїРёР»СЏ РїРѕР»СѓС‡РёР»Р° РґРѕСЃС‚РѕР№РЅС‹Р№ РѕС‚РїРѕСЂ.")
+				ms_lines.append("• Казённая сова со Шпиля получила достойный отпор.")
 			if bool(milestones.get("magic_tv_done", false)):
-				ms_lines.append("вЂў РЎРѕР±СЂР°РЅРѕ В«РґР°Р»СЊРЅРµРµ Р·РµСЂРєР°Р»РѕВ» РґР»СЏ С‚Р°РІРµСЂРЅС‹ Р“Р»Р°С„РёСЂС‹.")
+				ms_lines.append("• Собрано «дальнее зеркало» для таверны Глафиры.")
 			if bool(milestones.get("night_cat_secret_done", false)):
-				ms_lines.append("вЂў РќР°Р№РґРµРЅР° РїРѕС‚Р°Р№РЅР°СЏ РїРѕР»РѕРІРёС†Р° Рё С‡РµСЂС‚С‘Р¶ РїСЂРµР¶РЅРµРіРѕ С…РѕР·СЏРёРЅР°.")
+				ms_lines.append("• Найдена потайная половица и чертёж прежнего хозяина.")
 			if bool(milestones.get("cat_circuit_done", false)):
-				ms_lines.append("вЂў РЎРѕР±СЂР°РЅ РґРІРѕР№РЅРѕР№ РєРѕРЅС‚СѓСЂ РѕР±СЃРµСЂРІР°С‚РѕСЂРёРё РїРѕ РїРѕРґСЃРєР°Р·РєРµ РєРѕС‚Р°.")
+				ms_lines.append("• Собран двойной контур обсерватории по подсказке кота.")
 			if bool(milestones.get("envoy_refused", false)):
-				ms_lines.append("вЂў РџРѕСЃР»Р°РЅРЅРёРє РЎРѕРІРµС‚Р° РЁРїРёР»СЏ РїРѕР»СѓС‡РёР» С‚РІС‘СЂРґС‹Р№ РѕС‚РєР°Р·.")
+				ms_lines.append("• Посланник Совета Шпиля получил твёрдый отказ.")
 			if bool(milestones.get("grand_town_order_done", false)):
-				ms_lines.append("вЂў Р’С‹РїРѕР»РЅРµРЅ Р‘РѕР»СЊС€РѕР№ РЎРІРёС‚РѕРє РџР»РѕС‰Р°РґРё РўРёС…РѕРІРѕРґСЊСЏ.")
+				ms_lines.append("• Выполнен Большой Свиток Площади Тиховодья.")
 			if bool(milestones.get("finale_seen", false)):
-				ms_lines.append("вЂў РџРѕР±РµРі СЃРѕ РЁРїРёР»СЏ Р·Р°РІРµСЂС€С‘РЅ вЂ” РёРґС‘С‚ РІРѕР»СЊРЅР°СЏ Р±РµСЃРєРѕРЅРµС‡РЅР°СЏ Р¶РёР·РЅСЊ!")
+				ms_lines.append("• Побег со Шпиля завершён — идёт вольная бесконечная жизнь!")
 			if ms_lines.is_empty():
-				ms_lines.append("вЂў РСЃС‚РѕСЂРёСЏ С‚РѕР»СЊРєРѕ РЅР°С‡РёРЅР°РµС‚СЃСЏ вЂ” РѕР±Р¶РёРІР°Р№С‚РµСЃСЊ РІ Р»Р°РІРєРµ Рё Р·РЅР°РєРѕРјСЊС‚РµСЃСЊ СЃ СЃРѕСЃРµРґСЏРјРё.")
-			_add_note_card("рџ“њ Р’РµС…Рё С…СЂРѕРЅРёРєРё", "\n".join(ms_lines))
+				ms_lines.append("вЂў РСЃС‚РѕСЂРёСЏ только начинается вЂ” обживайтесь в лавке и знакомьтесь с соседями.")
+			_add_note_card("📜 Вехи хроники", "\n".join(ms_lines))
 		else:
 			if _feedback_ref.is_empty():
-				_add_note_card("РџРѕРєР° С‚РёС…Рѕ РІ Р»Р°РІРєРµ", "Р—РґРµСЃСЊ РїРѕСЏРІСЏС‚СЃСЏ РѕС‚Р·С‹РІС‹ Р¶РёС‚РµР»РµР№ Рѕ РІР°С€РёС… СЃРІРёС‚РєР°С…!")
+				_add_note_card("Пока тихо в лавке", "Здесь появятся отзывы жителей о ваших свитках!")
 			else:
 				for i in range(_feedback_ref.size() - 1, -1, -1):
 					var entry: Variant = _feedback_ref[i]
 					if entry is Dictionary:
-						_add_note_card(String(entry.get("title", "РћС‚Р·С‹РІ")), String(entry.get("story", "")))
+						_add_note_card(String(entry.get("title", "Отзыв")), String(entry.get("story", "")))
 
 	func _add_preset_card(idx: int, title_t: String, body_t: String) -> void:
 		var card := PanelContainer.new()
@@ -696,7 +697,7 @@ class KnowledgeBookModal extends ColorRect:
 		hb.add_child(l)
 
 		var load_btn := Button.new()
-		load_btn.text = "Р’С‹Р»РѕР¶РёС‚СЊ"
+		load_btn.text = "Выложить"
 		load_btn.custom_minimum_size = Vector2(114, 44)
 		load_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		load_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -762,7 +763,7 @@ class DaySummaryModal extends ColorRect:
 		card.add_child(vb)
 
 		_title_lbl = Label.new()
-		_title_lbl.text = "РС‚РѕРіРё РґРЅСЏ 1"
+		_title_lbl.text = "РС‚РѕРіРё дня 1"
 		_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_title_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_title_lbl.add_theme_font_override("font", UITheme.get_font_bold())
@@ -798,7 +799,7 @@ class DaySummaryModal extends ColorRect:
 		rumor_box.add_child(_rumor_lbl)
 
 		var shop_btn := Button.new()
-		shop_btn.text = "Р›Р°РІРєР° РїРѕСЃС‚Р°РІРѕРє"
+		shop_btn.text = "Лавка поставок"
 		shop_btn.custom_minimum_size = Vector2(340, 62)
 		shop_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		shop_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -807,7 +808,7 @@ class DaySummaryModal extends ColorRect:
 		vb.add_child(shop_btn)
 
 		var next_btn := Button.new()
-		next_btn.text = "РќР°С‡Р°С‚СЊ СЃР»РµРґСѓСЋС‰РёР№ РґРµРЅСЊ"
+		next_btn.text = "Начать следующий день"
 		next_btn.custom_minimum_size = Vector2(340, 66)
 		next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		next_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -817,18 +818,18 @@ class DaySummaryModal extends ColorRect:
 
 	func show_summary(day_num: int, earned: int, upkeep: int, net: int, rep_delta: float, cur_rep: float, rumor: String, act_badge: String = "") -> void:
 		if act_badge.is_empty():
-			_title_lbl.text = "РС‚РѕРіРё РґРЅСЏ %d" % day_num
+			_title_lbl.text = "РС‚РѕРіРё дня %d" % day_num
 		else:
-			_title_lbl.text = "РС‚РѕРіРё РґРЅСЏ %d В· %s" % [day_num, act_badge]
+			_title_lbl.text = "РС‚РѕРіРё дня %d В· %s" % [day_num, act_badge]
 		var net_sign := "+" if net >= 0 else ""
 		var rep_sign := "+" if rep_delta >= 0.0 else ""
 		_ledger_lbl.text = (
-			"Р—Р°СЂР°Р±РѕС‚Р°РЅРѕ Р·Р° РґРµРЅСЊ: +%d Р·РѕР».\n" % earned
-			+ "Р Р°СЃС…РѕРґС‹ (СЃРІРµС‡Рё Рё Р°СЂРµРЅРґР°): -%d Р·РѕР».\n" % upkeep
-			+ "Р§РёСЃС‚Р°СЏ РїСЂРёР±С‹Р»СЊ: %s%d Р·РѕР».\n\n" % [net_sign, net]
-			+ "Р РµРїСѓС‚Р°С†РёСЏ: %s%.1f в…  (РІСЃРµРіРѕ %.1f / 5.0)" % [rep_sign, rep_delta, cur_rep]
+			"Заработано за день: +%d зол.\n" % earned
+			+ "Расходы (свечи и аренда): -%d зол.\n" % upkeep
+			+ "Чистая прибыль: %s%d зол.\n\n" % [net_sign, net]
+			+ "Репутация: %s%.1f в…  (всего %.1f / 5.0)" % [rep_sign, rep_delta, cur_rep]
 		)
-		_rumor_lbl.text = "РЎР»СѓС…Рё РЅР° СѓР»РёС†Рµ:\nВ«%sВ»" % rumor
+		_rumor_lbl.text = "Слухи на улице:\n«%s»" % rumor
 		visible = true
 
 
@@ -881,7 +882,7 @@ class ConfirmModal extends ColorRect:
 		vb.add_child(hb)
 
 		var yes_btn := Button.new()
-		yes_btn.text = "Р”Р°"
+		yes_btn.text = "Да"
 		yes_btn.custom_minimum_size = Vector2(150, 58)
 		yes_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		UITheme.style_button(yes_btn, Color("#6e261f"), Color("#e0635a"), 22, Color("#fff2ec"))
@@ -893,7 +894,7 @@ class ConfirmModal extends ColorRect:
 		hb.add_child(yes_btn)
 
 		var no_btn := Button.new()
-		no_btn.text = "РћС‚РјРµРЅР°"
+		no_btn.text = "Отмена"
 		no_btn.custom_minimum_size = Vector2(150, 58)
 		no_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		UITheme.style_button(no_btn, Color("#3d2518"), UITheme.COL_BORDER_GOLD, 22, UITheme.COL_TEXT_LIGHT)

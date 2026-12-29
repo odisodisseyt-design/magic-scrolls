@@ -1,6 +1,6 @@
 ﻿extends Control
 
-# Main controller for "РњР°РіРёСЏ РЎРІРёС‚РєРѕРІ" (9:16 portrait pixel-art rune-crafting shopkeeper game).
+# Main controller for "Магия Свитков" (9:16 portrait pixel-art rune-crafting shopkeeper game).
 # Integrates 1st-person wizard hands, living customers, dynamic shop world & thunderstorm weather,
 # animated orange tabby cat hiding under the hearth in storms, Android Main Menu, Save/Load,
 # Pause & Back button handling, Settings, Book of Knowledge, and End-of-Day ledger.
@@ -219,7 +219,7 @@ func _handle_back_request() -> void:
 		return
 
 	if not _in_gameplay:
-		_confirm_modal.ask("Р’С‹Р№С‚Рё РёР· РёРіСЂС‹?", "Р’С‹ РґРµР№СЃС‚РІРёС‚РµР»СЊРЅРѕ С…РѕС‚РёС‚Рµ Р·Р°РєСЂС‹С‚СЊ Р»Р°РІРєСѓ?", func() -> void:
+		_confirm_modal.ask("Выйти из игры?", "Вы действительно хотите закрыть лавку?", func() -> void:
 			get_tree().quit()
 		)
 	else:
@@ -234,7 +234,7 @@ func _process(delta: float) -> void:
 		if _toast_timer <= 0.0 and _test_toast_panel != null:
 			_test_toast_panel.visible = false
 
-	# Typewriter speech reveal respecting Settings ("РћР±С‹С‡РЅР°СЏ" / "Р‘С‹СЃС‚СЂР°СЏ")
+	# Typewriter speech reveal respecting Settings ("Обычная" / "Быстрая")
 	if _speech_lbl != null and not _speech_full_text.is_empty():
 		var target_len: int = _speech_full_text.length()
 		if _speech_lbl.visible_characters >= 0 and _speech_lbl.visible_characters < target_len:
@@ -343,7 +343,7 @@ func _build_ui() -> void:
 	_main_menu.knowledge_requested.connect(_open_knowledge_book)
 	_main_menu.settings_requested.connect(_open_settings)
 	_main_menu.quit_requested.connect(func() -> void:
-		_confirm_modal.ask("Р’С‹Р№С‚Рё РёР· РёРіСЂС‹?", "Р’С‹ РґРµР№СЃС‚РІРёС‚РµР»СЊРЅРѕ С…РѕС‚РёС‚Рµ Р·Р°РєСЂС‹С‚СЊ Р»Р°РІРєСѓ?", func() -> void:
+		_confirm_modal.ask("Выйти из игры?", "Вы действительно хотите закрыть лавку?", func() -> void:
 			get_tree().quit()
 		)
 	)
@@ -475,7 +475,7 @@ func _build_top_hud(parent: Control) -> void:
 	day_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(day_plaque)
 
-	var day_box := _make_stat_chip("res://assets/sprites/hud_diegetic_3x1.png", 3, 2, "Р”РµРЅСЊ 1", UITheme.COL_TEXT_LIGHT, hud_font_sz - 1, 34)
+	var day_box := _make_stat_chip("res://assets/sprites/hud_diegetic_3x1.png", 3, 2, "День 1", UITheme.COL_TEXT_LIGHT, hud_font_sz - 1, 34)
 	_day_lbl = day_box.get_node("ValueLabel") as Label
 	day_plaque.add_child(day_box)
 
@@ -741,7 +741,7 @@ func _build_upper_shop(parent: Control) -> void:
 	b_vb.add_child(head_hb)
 
 	_customer_name_lbl = Label.new()
-	_customer_name_lbl.text = "Р‘РѕСЂРёСЃ"
+	_customer_name_lbl.text = "Борис"
 	_customer_name_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_customer_name_lbl.add_theme_font_override("font", UITheme.get_font_bold())
 	_customer_name_lbl.add_theme_font_size_override("font_size", 19)
@@ -750,7 +750,7 @@ func _build_upper_shop(parent: Control) -> void:
 	head_hb.add_child(_customer_name_lbl)
 
 	_customer_role_lbl = Label.new()
-	_customer_role_lbl.text = "вЂ” Р“РѕСЂРѕР¶Р°РЅРёРЅ"
+	_customer_role_lbl.text = "— Горожанин"
 	_customer_role_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_customer_role_lbl.clip_text = true
 	_customer_role_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -806,7 +806,7 @@ func _build_upper_shop(parent: Control) -> void:
 	_shop_panel.add_child(_weather_badge)
 
 	_weather_badge_lbl = Label.new()
-	_weather_badge_lbl.text = "в›€ Р“СЂРѕР·Р°: РІРѕРґР° Рё РјРѕР»РЅРёСЏ СѓСЃРёР»РµРЅС‹!"
+	_weather_badge_lbl.text = "⛈ Гроза: вода и молния усилены!"
 	_weather_badge_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_weather_badge_lbl.add_theme_font_override("font", UITheme.get_font_bold())
 	_weather_badge_lbl.add_theme_font_size_override("font_size", 13)
@@ -822,7 +822,7 @@ func _build_upper_shop(parent: Control) -> void:
 
 	# Small wooden notice plaque on the counter displaying today's dynamic town event
 	_town_event_btn = Button.new()
-	_town_event_btn.text = "рџЋЄ РЇСЂРјР°СЂРєР°"
+	_town_event_btn.text = "🎪 Ярмарка"
 	_town_event_btn.focus_mode = Control.FOCUS_NONE
 	_town_event_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_town_event_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -966,7 +966,7 @@ func _build_upper_shop(parent: Control) -> void:
 			_cat_petted_today = true
 			cat_affinity += 1
 			_save_current_game()
-			_show_toast("рџђѕ Р С‹Р¶РёР№ СЃРѕСЃРµРґ РѕРґРѕР±СЂРёС‚РµР»СЊРЅРѕ Р·Р°РјСѓСЂР»С‹РєР°Р» (+1 Рє РґСЂСѓР¶Р±Рµ СЃ РєРѕС‚РѕРј)", UITheme.COL_GOLD)
+			_show_toast("🐾 Рыжий сосед одобрительно замурлыкал (+1 к дружбе с котом)", UITheme.COL_GOLD)
 	)
 	_shop_panel.add_child(_cat_anim)
 
@@ -983,13 +983,13 @@ func _build_upper_shop(parent: Control) -> void:
 	_shop_decor.setup_layers(decor_back_host, decor_counter_host, decor_over_cat_host)
 	_shop_decor.hourglass_clicked.connect(_on_hourglass_hint_clicked)
 	_shop_decor.samovar_clicked.connect(func() -> void:
-		_show_toast("в™Ё РЎР°РјРѕРІР°СЂ СѓСЋС‚РЅРѕ Р·Р°С€СѓРјРµР» РїР°СЂРѕРј вЂ” РІ Р»Р°РІРєРµ Р·Р°РїР°С…Р»Рѕ РјСЏС‚РЅС‹Рј С‡Р°РµРј!", UITheme.COL_GOLD)
+		_show_toast("♨ Самовар уютно зашумел паром — в лавке запахло мятным чаем!", UITheme.COL_GOLD)
 	)
 	_shop_decor.floating_orbs_clicked.connect(func() -> void:
-		_show_toast("вњ¦ РџР°СЂСЏС‰РёРµ СЃРІРµС‚РёР»СЊРЅРёРєРё РІСЃРїС‹С…РЅСѓР»Рё СЂРѕРІРЅС‹Рј Р»Р°Р·СѓСЂРЅС‹Рј СЃРёСЏРЅРёРµРј!", UITheme.COL_CYAN)
+		_show_toast("✦ Парящие светильники вспыхнули ровным лазурным сиянием!", UITheme.COL_CYAN)
 	)
 	_shop_decor.map_pin_clicked.connect(func(note_ru: String) -> void:
-		_show_toast("рџ—є Р—Р°РјРµС‚РєР° РЅР° РєР°СЂС‚Рµ: " + note_ru, UITheme.COL_GOLD)
+		_show_toast("🗺 Заметка на карте: " + note_ru, UITheme.COL_GOLD)
 	)
 	_shop_decor.cat_daily_bonus_clicked.connect(_on_cat_daily_bonus_clicked)
 	_shop_decor.prop_interacted.connect(func(sfx_kind: String) -> void:
@@ -1166,7 +1166,7 @@ func _build_middle_workspace(parent: Control) -> void:
 	info_center.add_child(info_panel)
 
 	_selected_info_lbl = Label.new()
-	_selected_info_lbl.text = "Р’С‹Р±СЂР°РЅР° СЂСѓРЅР°: РЎРѕСЃСѓРґ РјР°РЅС‹"
+	_selected_info_lbl.text = "Выбрана руна: Сосуд маны"
 	_selected_info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_selected_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_selected_info_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -1227,7 +1227,7 @@ func _build_middle_workspace(parent: Control) -> void:
 	_test_toast_lbl.add_theme_color_override("font_color", UITheme.COL_CYAN)
 	_test_toast_panel.add_child(_test_toast_lbl)
 
-	# Bottom row: Live Scroll Output Tags Strip + "РћС‡РёСЃС‚РёС‚СЊ"
+	# Bottom row: Live Scroll Output Tags Strip + "Очистить"
 	var bottom_wb_hb := HBoxContainer.new()
 	bottom_wb_hb.add_theme_constant_override("separation", 10)
 	bottom_wb_hb.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1257,7 +1257,7 @@ func _build_middle_workspace(parent: Control) -> void:
 	tags_hb.add_child(tags_vb)
 
 	var tags_title := Label.new()
-	tags_title.text = "РўРµРіРё СЃРІРёС‚РєР°:"
+	tags_title.text = "Теги свитка:"
 	tags_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tags_title.add_theme_font_override("font", UITheme.get_font_bold())
 	tags_title.add_theme_font_size_override("font_size", 13)
@@ -1270,7 +1270,7 @@ func _build_middle_workspace(parent: Control) -> void:
 	tags_vb.add_child(_tags_flow)
 
 	var clear_btn := Button.new()
-	clear_btn.text = "РћС‡РёСЃС‚РёС‚СЊ"
+	clear_btn.text = "Очистить"
 	clear_btn.custom_minimum_size = Vector2(116, 46)
 	clear_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	clear_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -1308,10 +1308,10 @@ func _build_bottom_panel(parent: Control) -> void:
 	vb.add_child(cat_tabs_hb)
 
 	var categories: Array[Dictionary] = [
-		{"id": "all", "label": "Р’СЃРµ (%d)" % RuneData.get_category_count("all"), "stretch": 0.80},
+		{"id": "all", "label": "Все (%d)" % RuneData.get_category_count("all"), "stretch": 0.80},
 		{"id": RuneData.CAT_SOURCE, "label": "РСЃС‚РѕС‡РЅРёРєРё (%d)" % RuneData.get_category_count(RuneData.CAT_SOURCE), "stretch": 1.15},
-		{"id": RuneData.CAT_MODIFIER, "label": "РњРѕРґРёС„РёРєР°С‚РѕСЂС‹ (%d)" % RuneData.get_category_count(RuneData.CAT_MODIFIER), "stretch": 1.40},
-		{"id": RuneData.CAT_EFFECT, "label": "Р­С„С„РµРєС‚С‹ (%d)" % RuneData.get_category_count(RuneData.CAT_EFFECT), "stretch": 1.05},
+		{"id": RuneData.CAT_MODIFIER, "label": "Модификаторы (%d)" % RuneData.get_category_count(RuneData.CAT_MODIFIER), "stretch": 1.40},
+		{"id": RuneData.CAT_EFFECT, "label": "Эффекты (%d)" % RuneData.get_category_count(RuneData.CAT_EFFECT), "stretch": 1.05},
 	]
 	_category_tab_btns.clear()
 	var tab_h: int = 40 if is_touch else 34
@@ -1407,9 +1407,9 @@ func _build_bottom_panel(parent: Control) -> void:
 	vb.add_child(deal_hb)
 
 	var deal_defs: Array[Dictionary] = [
-		{"id": NarrativeSystems.DEAL_DISCOUNT, "label": "рџ¤ќ РЎРєРёРґРєР° РґР»СЏ СЃРІРѕРёС…"},
-		{"id": NarrativeSystems.DEAL_NORMAL, "label": "вљ– РћР±С‹С‡РЅР°СЏ С†РµРЅР°"},
-		{"id": NarrativeSystems.DEAL_MARKUP, "label": "рџ‘‘ РќР°С†РµРЅРєР° РјР°СЃС‚РµСЂР°"},
+		{"id": NarrativeSystems.DEAL_DISCOUNT, "label": "🤝 Скидка для своих"},
+		{"id": NarrativeSystems.DEAL_NORMAL, "label": "⚖ Обычная цена"},
+		{"id": NarrativeSystems.DEAL_MARKUP, "label": "👑 Наценка мастера"},
 	]
 	_deal_mode_btns.clear()
 	for ddef in deal_defs:
@@ -1435,7 +1435,7 @@ func _build_bottom_panel(parent: Control) -> void:
 	var btn_fs: int = 21 if is_touch else 19
 
 	_test_btn = _make_diegetic_action_button(
-		"РџСЂРѕРІРµСЂРёС‚СЊ",
+		"Проверить",
 		"res://assets/sprites/action_buttons_2x1.png",
 		2, 0, Color("#162c34"), UITheme.COL_CYAN, Color("#dffeff"), btn_h, btn_fs
 	)
@@ -1443,7 +1443,7 @@ func _build_bottom_panel(parent: Control) -> void:
 	btn_hb.add_child(_test_btn)
 
 	_sell_btn = _make_diegetic_action_button(
-		"РџСЂРѕРґР°С‚СЊ СЃРІРёС‚РѕРє",
+		"Продать свиток",
 		"res://assets/sprites/action_buttons_2x1.png",
 		2, 1, Color("#4a1816"), Color("#d94c43"), Color("#fff2d6"), btn_h, btn_fs
 	)
@@ -1480,11 +1480,11 @@ func _set_deal_mode(mode_id: String, show_tip: bool) -> void:
 		audio.play_sfx("place")
 		SaveManager.trigger_haptic(12)
 		if mode_id == NarrativeSystems.DEAL_DISCOUNT:
-			_show_toast("рџ¤ќ РЎРєРёРґРєР° РґР»СЏ СЃРІРѕРёС…: -25% Р·РѕР»РѕС‚Р°, РЅРѕ +0.15 в… Рё +1 Рє РґСЂСѓР¶Р±Рµ СЃ РєР»РёРµРЅС‚РѕРј.", UITheme.COL_GOOD)
+			_show_toast("рџ¤ќ Скидка для своих: -25% золота, но +0.15 в… и +1 к дружбе с клиентом.", UITheme.COL_GOOD)
 		elif mode_id == NarrativeSystems.DEAL_MARKUP:
-			_show_toast("рџ‘‘ РќР°С†РµРЅРєР° РјР°СЃС‚РµСЂР°: +35% Р·РѕР»РѕС‚Р° Р·Р° С‡РёСЃС‚СѓСЋ СЃС…РµРјСѓ РѕС‚ 3 СЂСѓРЅ (Р·Р° РїСЂРѕСЃС‚СѓСЋ РёР»Рё СЃ РїРѕР±РѕС‡РЅС‹Рј СЌС„С„РµРєС‚РѕРј РєР»РёРµРЅС‚ РїРѕРІРѕСЂС‡РёС‚).", UITheme.COL_GOLD)
+			_show_toast("👑 Наценка мастера: +35% золота за чистую схему от 3 рун (за простую или с побочным эффектом клиент поворчит).", UITheme.COL_GOLD)
 		else:
-			_show_toast("вљ– РћР±С‹С‡РЅР°СЏ С†РµРЅР° СЃРґРµР»РєРё.", UITheme.COL_BORDER_GOLD)
+			_show_toast("⚖ Обычная цена сделки.", UITheme.COL_BORDER_GOLD)
 
 func _make_diegetic_action_button(
 	label_text: String, sheet: String, cols: int, cell_idx: int,
@@ -1658,7 +1658,7 @@ func _build_outcome_modal(parent: CanvasLayer) -> void:
 	vb.add_child(_outcome_rewards)
 
 	_outcome_next_btn = Button.new()
-	_outcome_next_btn.text = "РЎР»РµРґСѓСЋС‰РёР№ РєР»РёРµРЅС‚"
+	_outcome_next_btn.text = "Следующий клиент"
 	_outcome_next_btn.custom_minimum_size = Vector2(280, 62)
 	_outcome_next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_outcome_next_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -1687,7 +1687,7 @@ func _build_help_modal(parent: CanvasLayer) -> void:
 	card.add_child(vb)
 
 	var h := Label.new()
-	h.text = "РџР°РјСЏС‚РєР° СЂСѓРЅРѕР»РѕРіР°"
+	h.text = "Памятка рунолога"
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	h.add_theme_font_override("font", UITheme.get_font_bold())
@@ -1696,7 +1696,7 @@ func _build_help_modal(parent: CanvasLayer) -> void:
 	vb.add_child(h)
 
 	var body := Label.new()
-	body.text = "1. Р’С‹Р±РµСЂРё СЂСѓРЅСѓ РІ Р»РѕС‚РєРµ РІРЅРёР·Сѓ Рё РЅР°Р¶РјРё РЅР° РєР»РµС‚РєСѓ СЃРІРёС‚РєР° (РёР»Рё РїРµСЂРµС‚Р°С‰Рё РµС‘).\n2. РЎРѕРµРґРёРЅРё РРЎРўРћР§РќРРљ (Р±РёСЂСЋР·РѕРІР°СЏ) в†’ РњРћР”РР¤РРљРђРўРћР Р« (Р·РѕР»РѕС‚С‹Рµ) в†’ Р­Р¤Р¤Р•РљРў (РѕСЂР°РЅР¶РµРІС‹Рµ) РїРѕ СЃС‚СЂРµР»РєР°Рј.\n3. РќР°Р¶РјРё РЅР° СѓР¶Рµ РїРѕСЃС‚Р°РІР»РµРЅРЅСѓСЋ СЂСѓРЅСѓ, С‡С‚РѕР±С‹ РїРѕРІРµСЂРЅСѓС‚СЊ СЃС‚СЂРµР»РєСѓ РЅР° 90В°. РќР°Р¶РјРё В«Г—В» (РёР»Рё РџРљРњ), С‡С‚РѕР±С‹ СѓР±СЂР°С‚СЊ РµС‘.\n4. РЎР»РµРґРё Р·Р° В«РўРµРіР°РјРё СЃРІРёС‚РєР°В» РїРѕРґ СЃРµС‚РєРѕР№ вЂ” РѕРЅРё РїРѕРєР°Р·С‹РІР°СЋС‚ СЂРµР°Р»СЊРЅРѕРµ РґРµР№СЃС‚РІРёРµ СЃС…РµРјС‹!\n5. РљРЅРѕРїРєР° В«РџСЂРѕРІРµСЂРёС‚СЊВ» Р·Р°РїСѓСЃРєР°РµС‚ РїСЂРѕР±РЅС‹Р№ РёРјРїСѓР»СЊСЃ, Р° РІРѕ РІСЂРµРјСЏ РіСЂРѕР·С‹ СЂСѓРЅС‹ РІРѕРґС‹ Рё РјРѕР»РЅРёРё СѓСЃРёР»РёРІР°СЋС‚СЃСЏ!"
+	body.text = "1. Выбери руну в лотке внизу и нажми на клетку свитка (или перетащи её).\n2. Соедини РРЎРўРћР§РќРРљ (бирюзовая) в†’ РњРћР”РР¤РРљРђРўРћР Р« (золотые) в†’ ЭФФЕКТ (оранжевые) по стрелкам.\n3. Нажми на уже поставленную руну, чтобы повернуть стрелку на 90В°. Нажми В«Г—В» (или ПКМ), чтобы убрать её.\n4. Следи за «Тегами свитка» под сеткой вЂ” они показывают реальное действие схемы!\n5. Кнопка «Проверить» запускает пробный импульс, а во время грозы руны воды и молнии усиливаются!"
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	body.add_theme_font_override("font", UITheme.get_font_regular())
@@ -1705,7 +1705,7 @@ func _build_help_modal(parent: CanvasLayer) -> void:
 	vb.add_child(body)
 
 	var close_btn := Button.new()
-	close_btn.text = "РџРѕРЅСЏС‚РЅРѕ"
+	close_btn.text = "Понятно"
 	close_btn.custom_minimum_size = Vector2(200, 56)
 	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -1763,7 +1763,7 @@ func _on_menu_new_game() -> void:
 			_enter_gameplay()
 		)
 	if SaveManager.has_save():
-		_confirm_modal.ask("РќРѕРІР°СЏ РёРіСЂР°", "РќР°С‡Р°С‚СЊ Р·Р°РЅРѕРІРѕ? РўРµРєСѓС‰РµРµ СЃРѕС…СЂР°РЅРµРЅРёРµ Р»Р°РІРєРё Р±СѓРґРµС‚ РїРµСЂРµР·Р°РїРёСЃР°РЅРѕ.", start_fresh)
+		_confirm_modal.ask("Новая игра", "Начать заново? Текущее сохранение лавки будет перезаписано.", start_fresh)
 	else:
 		start_fresh.call()
 
@@ -1808,13 +1808,13 @@ func _on_save_current_preset() -> void:
 	var active_cells: Array = last_eval.get("active_cells", [])
 	if active_cells.is_empty():
 		audio.play_sfx("fail")
-		_show_toast("РќР° РІРµСЂСЃС‚Р°РєРµ РїРѕРєР° РЅРµС‚ Р°РєС‚РёРІРЅРѕР№ СЃС…РµРјС‹ РґР»СЏ СЃРѕС…СЂР°РЅРµРЅРёСЏ.", UITheme.COL_AMBER)
+		_show_toast("На верстаке пока нет активной схемы для сохранения.", UITheme.COL_AMBER)
 		return
 	var tag_names: Array[String] = []
 	for t in tags:
 		tag_names.append(String(t["text"]))
-	var preset_name: String = tag_names[0] if not tag_names.is_empty() else ("РЎС…РµРјР° #" + str(scroll_presets.size() + 1))
-	var formula_str: String = ", ".join(tag_names) if not tag_names.is_empty() else ("РЎРµС‚РєР° %dГ—%d" % [grid_dim, grid_dim])
+	var preset_name: String = tag_names[0] if not tag_names.is_empty() else ("Схема #" + str(scroll_presets.size() + 1))
+	var formula_str: String = ", ".join(tag_names) if not tag_names.is_empty() else ("Сетка %d×%d" % [grid_dim, grid_dim])
 	scroll_presets.append({
 		"name": preset_name,
 		"formula": formula_str,
@@ -1853,7 +1853,7 @@ func _on_load_preset(idx: int) -> void:
 	audio.play_sfx("paper")
 	SaveManager.trigger_haptic(20)
 	_recalculate_circuit(true)
-	_show_toast("в… Р’С‹Р»РѕР¶РµРЅР° Р·Р°РіРѕС‚РѕРІРєР°: " + String(p.get("name", "РЎС…РµРјР°")), UITheme.COL_CYAN)
+	_show_toast("в… Выложена заготовка: " + String(p.get("name", "Схема")), UITheme.COL_CYAN)
 
 func _on_delete_preset(idx: int) -> void:
 	if idx < 0 or idx >= scroll_presets.size():
@@ -1897,7 +1897,7 @@ func _setup_update_manager() -> void:
 	hb.add_child(_update_notice_label)
 
 	var open_btn := Button.new()
-	open_btn.text = "РћС‚РєСЂС‹С‚СЊ"
+	open_btn.text = "Открыть"
 	open_btn.custom_minimum_size = Vector2(120, 44)
 	open_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	UITheme.style_button(open_btn, Color("#2a5a3a"), UITheme.COL_GOOD, 16, UITheme.COL_TEXT_LIGHT)
@@ -1927,7 +1927,7 @@ func _on_manual_update_check() -> void:
 	if _update_manager == null:
 		return
 	_settings_modal.set_check_busy(true)
-	_settings_modal.set_update_status("РџСЂРѕРІРµСЂСЏСЋ РѕР±РЅРѕРІР»РµРЅРёСЏ...")
+	_settings_modal.set_update_status("Проверяю обновления...")
 	_update_manager.check_for_updates(false)
 
 func _on_update_checked(result: Dictionary) -> void:
@@ -1943,17 +1943,17 @@ func _on_update_checked(result: Dictionary) -> void:
 			var ver := str(result.get("version", ""))
 			var cur := str(result.get("current", ""))
 			var url := str(result.get("url", ""))
-			msg = "Р”РѕСЃС‚СѓРїРЅР° РЅРѕРІР°СЏ РІРµСЂСЃРёСЏ: %s (С‚РµРєСѓС‰Р°СЏ %s)" % [ver, cur]
+			msg = "Доступна новая версия: %s (текущая %s)" % [ver, cur]
 			if _update_manager != null:
 				_update_manager.set_meta("update_url", url)
 			_show_update_notice(msg, url)
 		"up_to_date":
 			var ver2 := str(result.get("version", ""))
-			msg = "РЈ РІР°СЃ Р°РєС‚СѓР°Р»СЊРЅР°СЏ РІРµСЂСЃРёСЏ (%s)" % ver2
+			msg = "У вас актуальная версия (%s)" % ver2
 		"no_releases":
-			msg = "Р РµР»РёР·С‹ РЅР° GitHub РЅРµ РЅР°Р№РґРµРЅС‹ (%s)" % str(result.get("channel", SaveManager.update_channel))
+			msg = "Релизы на GitHub не найдены (%s)" % str(result.get("channel", SaveManager.update_channel))
 		_:
-			msg = str(result.get("message", "РћС€РёР±РєР° РїСЂРѕРІРµСЂРєРё"))
+			msg = str(result.get("message", "Ошибка проверки"))
 			is_error = true
 
 	if _settings_modal != null and _settings_modal.visible:
@@ -2173,9 +2173,9 @@ func _on_hourglass_hint_clicked() -> void:
 		return
 	audio.play_sfx("hourglass_sand")
 	SaveManager.trigger_haptic(22)
-	var hint_ru: String = String(current_customer.get("hint", "РџРѕРїСЂРѕР±СѓР№С‚Рµ СЃРѕРµРґРёРЅРёС‚СЊ РСЃС‚РѕС‡РЅРёРє, РњРѕРґРёС„РёРєР°С‚РѕСЂ Рё Р­С„С„РµРєС‚."))
+	var hint_ru: String = String(current_customer.get("hint", "Попробуйте соединить РСЃС‚РѕС‡РЅРёРє, Модификатор и Эффект."))
 	_hint_used_for_customer = true
-	_show_toast("вЏі РџРѕРґСЃРєР°Р·РєР° С‡Р°СЃРѕРІ: " + hint_ru, UITheme.COL_GOLD)
+	_show_toast("⏳ Подсказка часов: " + hint_ru, UITheme.COL_GOLD)
 
 func _on_cat_daily_bonus_clicked() -> void:
 	if cat_daily_bonus_claimed or SupplyShop.get_tier(interior_tiers, "cat_bed") < 4:
@@ -2188,8 +2188,8 @@ func _on_cat_daily_bonus_clicked() -> void:
 	audio.play_sfx("coin")
 	var hint_tail: String = ""
 	if not current_customer.is_empty():
-		hint_tail = " РЎРѕРІРµС‚: " + String(current_customer.get("hint", ""))
-	_show_toast("рџђѕ РџРѕРґР°СЂРѕРє СЂС‹Р¶РµРіРѕ СЃРѕСЃРµРґР° СЃ С€С‘Р»РєРѕРІРѕРіРѕ Р»РµР¶Р°РєР°: +%d Р·РѕР».!%s" % [bonus_g, hint_tail], UITheme.COL_GOLD)
+		hint_tail = " Совет: " + String(current_customer.get("hint", ""))
+	_show_toast("🐾 Подарок рыжего соседа с шёлкового лежака: +%d зол.!%s" % [bonus_g, hint_tail], UITheme.COL_GOLD)
 	_apply_shop_upgrades()
 	_update_hud()
 	_save_current_game()
@@ -2719,7 +2719,7 @@ func _rebuild_output_tags() -> void:
 	var tags: Array = last_eval.get("tags", [])
 	if tags.is_empty():
 		var empty_lbl := Label.new()
-		empty_lbl.text = "РЎРѕРµРґРёРЅРёС‚Рµ РСЃС‚РѕС‡РЅРёРє в†’ РњРѕРґРёС„РёРєР°С‚РѕСЂС‹ в†’ Р­С„С„РµРєС‚"
+		empty_lbl.text = "Соедините РСЃС‚РѕС‡РЅРёРє в†’ Модификаторы в†’ Эффект"
 		empty_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		empty_lbl.add_theme_font_override("font", UITheme.get_font_regular())
 		empty_lbl.add_theme_font_size_override("font_size", 14)
@@ -2750,7 +2750,7 @@ func _on_test_pressed() -> void:
 		audio.play_sfx("fail")
 		SaveManager.trigger_haptic(40)
 		_hands_anim.play_inspect_scroll(grid_rect, false)
-		_show_toast("РЎС…РµРјР° РЅРµ Р·Р°РјРєРЅСѓС‚Р°! РџСЂРѕРІРµРґРёС‚Рµ СЃС‚СЂРµР»РєСѓ РѕС‚ РСЃС‚РѕС‡РЅРёРєР° Рє Р­С„С„РµРєС‚Сѓ.", UITheme.COL_BAD)
+		_show_toast("Схема не замкнута! Проведите стрелку от РСЃС‚РѕС‡РЅРёРєР° к Эффекту.", UITheme.COL_BAD)
 		return
 	audio.play_sfx("test")
 	SaveManager.trigger_haptic(25)
@@ -2761,7 +2761,7 @@ func _on_test_pressed() -> void:
 	var names: Array[String] = []
 	for t in tags:
 		names.append(String(t["text"]))
-	_show_toast("РџСЂРѕРІРµСЂРєР° СЃРІРёС‚РєР°: " + ", ".join(names), UITheme.COL_CYAN)
+	_show_toast("Проверка свитка: " + ", ".join(names), UITheme.COL_CYAN)
 
 func _show_toast(msg: String, border_col: Color) -> void:
 	_test_toast_lbl.text = msg
@@ -2839,7 +2839,7 @@ func _on_sell_pressed() -> void:
 			earned += 5
 		if _shop_atmo.is_stormy() and (int(props.get("water", 0)) >= 1 or int(props.get("electric", 0)) >= 1 or bool(props.get("storm_charged", false))):
 			earned += 10
-			res["story"] = String(res["story"]) + "\nв›€ Р“СЂРѕР·РѕРІРѕРµ СѓСЃРёР»РµРЅРёРµ (+10 Р·РѕР».)"
+			res["story"] = String(res["story"]) + "\n⛈ Грозовое усиление (+10 зол.)"
 	else:
 		# Embossed parchment, Lighting Tier 4 (floating orbs), Counter Tier 4 (astrolabe) & Herbs soften penalties
 		if has_embossed:
@@ -2904,7 +2904,7 @@ func _on_sell_pressed() -> void:
 		})
 
 	feedback_log.append({
-		"title": "%s вЂ” %s" % [String(current_customer.get("name", "РљР»РёРµРЅС‚")), String(res["title"])],
+		"title": "%s — %s" % [String(current_customer.get("name", "Клиент")), String(res["title"])],
 		"story": String(res["story"]),
 	})
 
@@ -2956,14 +2956,14 @@ func _show_outcome_card(res: Dictionary, earned: int, rep_delta: float) -> void:
 		_outcome_portrait.texture = load(sp_path)
 	var title_txt: String = String(res["title"])
 	if outcome_kind == "side_effect":
-		title_txt += " (СЃ РїРѕР±РѕС‡РЅС‹Рј СЌС„С„РµРєС‚РѕРј!)"
+		title_txt += " (с побочным эффектом!)"
 	_outcome_title.text = title_txt
 	_outcome_story.text = String(res["story"])
 
 	var sign_str := "+" if rep_delta >= 0.0 else ""
-	_outcome_rewards.text = "+%d Р·РѕР».   |   %s%.1f в…" % [earned, sign_str, rep_delta]
+	_outcome_rewards.text = "+%d зол.   |   %s%.1f в…" % [earned, sign_str, rep_delta]
 	var day_done: bool = (customers_served_today >= _get_customers_per_day() or customer_queue.is_empty())
-	_outcome_next_btn.text = "РџРѕРґРІРµСЃС‚Рё РёС‚РѕРіРё РґРЅСЏ" if day_done else "РЎР»РµРґСѓСЋС‰РёР№ РєР»РёРµРЅС‚"
+	_outcome_next_btn.text = "Подвести итоги дня" if day_done else "Следующий клиент"
 	_outcome_overlay.visible = true
 
 func _on_next_customer_pressed() -> void:
@@ -2983,33 +2983,33 @@ func _on_next_customer_pressed() -> void:
 
 func _build_day_rumor() -> String:
 	if day == 18:
-		return "Р’СЃС‘ РўРёС…РѕРІРѕРґСЊРµ РїСЂР°Р·РґРЅСѓРµС‚ РЅР° РїР»РѕС‰Р°РґРё вЂ” РіРѕРІРѕСЂСЏС‚, РЅРѕРІС‹Р№ РјР°СЃС‚РµСЂ РѕСЃС‚Р°Р»СЃСЏ СЃ РЅР°РјРё РЅР°РІСЃРµРіРґР°!"
+		return "Всё Тиховодье празднует на площади — говорят, новый мастер остался с нами навсегда!"
 	if day_great_count >= 3:
 		var great_rumors := [
-			"Р’РµСЃСЊ РєРІР°СЂС‚Р°Р» С…РІР°Р»РёС‚ С‚РІРѕРё СЃРІРёС‚РєРё вЂ” РіРѕРІРѕСЂСЏС‚, РґР°Р¶Рµ С‡Р°СЃРѕРІС‰РёРє Р“РµСЂР°СЃРёРј Рё РєСѓРєРѕР»СЊРЅРёС†Р° РЎРµСЂР°С„РёРјР° СЃРѕР±РёСЂР°СЋС‚СЃСЏ Р·Р°РіР»СЏРЅСѓС‚СЊ!",
-			"РќР° РїРµСЂРµРїСЂР°РІРµ РЎР°РІРµР»РёР№ РІСЃРµРј СЂР°СЃСЃРєР°Р·С‹РІР°РµС‚, С‡С‚Рѕ С‚РІРѕСЏ РјР°РіРёСЏ СЂР°Р±РѕС‚Р°РµС‚ СЂРѕРІРЅРµРµ Р±Р°С€РµРЅРЅС‹С… С‡Р°СЃРѕРІ!",
-			"Р”СѓРЅСЏС€Р° СѓР¶Рµ Р·Р°РІРµР»Р° РІ СЂР°С‚СѓС€Рµ РѕС‚РґРµР»СЊРЅСѓСЋ С‚РµС‚СЂР°РґСЊ РїРѕРґ Р±Р°Р№РєРё Рѕ С‚РІРѕРёС… Р±РµР·СѓРїСЂРµС‡РЅС‹С… СЃРІРёС‚РєР°С…!",
+			"Весь квартал хвалит твои свитки — говорят, даже часовщик Герасим и кукольница Серафима собираются заглянуть!",
+			"На переправе Савелий всем рассказывает, что твоя магия работает ровнее башенных часов!",
+			"Дуняша уже завела в ратуше отдельную тетрадь под байки о твоих безупречных свитках!",
 		]
 		return great_rumors[day % great_rumors.size()]
 	if day_bad_count >= 2:
-		return "РЎРѕСЃРµРґРё С€РµРїС‡СѓС‚СЃСЏ, С‡С‚Рѕ РїР°СЂР° СЃРІРёС‚РєРѕРІ СЃРµРіРѕРґРЅСЏ Р·Р°РґС‹РјРёР»Р°СЃСЊ... Р—Р°РІС‚СЂР° РЅСѓР¶РЅРѕ Р±С‹С‚СЊ РІРЅРёРјР°С‚РµР»СЊРЅРµРµ!"
+		return "Соседи шепчутся, что пара свитков сегодня задымилась... Завтра нужно быть внимательнее!"
 	if _shop_atmo != null and _shop_atmo.is_stormy():
-		return "Р”Р°Р¶Рµ РІ С‚Р°РєСѓСЋ РіСЂРѕР·Сѓ РІ С‚РІРѕРµР№ Р»Р°РІРєРµ СѓСЋС‚РЅРѕ, Р° СЂС‹Р¶РёР№ РєРѕС‚ СЃР»Р°РґРєРѕ РіСЂРµР»СЃСЏ РїРѕРґ РїРµС‡РєРѕР№."
+		return "Даже в такую грозу в твоей лавке уютно, а рыжий кот сладко грелся под печкой."
 	if story_act == StoryCampaign.ACT_ENDLESS:
 		var endless_rumors := [
-			"РџРѕРіРѕРІР°СЂРёРІР°СЋС‚, РЅР° РЁРїРёР»Рµ РґРѕ СЃРёС… РїРѕСЂ РіР°РґР°СЋС‚, РіРґРµ Р¶Рµ РїСЂРѕРїР°РґР°РµС‚ РџРµСЂРІС‹Р№ РђСЂС…РёРјР°Рі вЂ” Р° РІ РўРёС…РѕРІРѕРґСЊРµ С‚РѕР»СЊРєРѕ СѓР»С‹Р±Р°СЋС‚СЃСЏ.",
-			"РџР°СЃРµС‡РЅРёРє РџР°С…РѕРј СѓРІРµСЂСЏРµС‚, С‡С‚Рѕ РµРіРѕ РїС‡С‘Р»С‹ С‚РµРїРµСЂСЊ Р»РµС‚Р°СЋС‚ РјРёРјРѕ С‚РІРѕРµР№ Р»Р°РІРєРё РїРѕ РѕСЃРѕР±РѕРјСѓ РїРѕС‡С‘С‚РЅРѕРјСѓ РјР°СЂС€СЂСѓС‚Сѓ.",
-			"Р С‹Р¶РёР№ РєРѕС‚ РІР°Р¶РЅРѕ РѕР±С…РѕРґРёС‚ СѓР»РёС†Сѓ РїРѕ РІРµС‡РµСЂР°Рј вЂ” РіРѕСЂРѕР¶Р°РЅРµ Р·РґРѕСЂРѕРІР°СЋС‚СЃСЏ СЃ РЅРёРј СЂР°РЅСЊС€Рµ, С‡РµРј СЃ Р±СѓСЂРіРѕРјРёСЃС‚СЂРѕРј.",
+			"Поговаривают, на Шпиле до сих пор гадают, где же пропадает Первый Архимаг — а в Тиховодье только улыбаются.",
+			"Пасечник Пахом уверяет, что его пчёлы теперь летают мимо твоей лавки по особому почётному маршруту.",
+			"Рыжий кот важно обходит улицу по вечерам — горожане здороваются с ним раньше, чем с бургомистром.",
 		]
 		return endless_rumors[day % endless_rumors.size()]
 	if story_act == StoryCampaign.ACT_3:
-		return "Р’ С‚СЂР°РєС‚РёСЂРµ С€РµРїС‡СѓС‚СЃСЏ Рѕ СЃС‚РѕР»РёС‡РЅРѕР№ РєР°СЂРµС‚Рµ РЅР° РїРµСЂРµРІР°Р»Рµ вЂ” РЅРѕ РІСЃС‘ РўРёС…РѕРІРѕРґСЊРµ РЅР°РґРµРµС‚СЃСЏ, С‡С‚Рѕ С‚С‹ РѕСЃС‚Р°РЅРµС€СЊСЃСЏ Р·РґРµСЃСЊ."
+		return "В трактире шепчутся о столичной карете на перевале — но всё Тиховодье надеется, что ты останешься здесь."
 	if story_act == StoryCampaign.ACT_2:
-		return "РќР° РїР»РѕС‰Р°РґРё СЃРїРѕСЂСЏС‚, С‡С‚Рѕ СѓРґРёРІРёС‚РµР»СЊРЅРµРµ: С‚РІРѕРё С…РёС‚СЂС‹Рµ РґРІРѕР№РЅС‹Рµ РєРѕРЅС‚СѓСЂС‹ РёР»Рё РЅРµРІРѕР·РјСѓС‚РёРјС‹Р№ СЂС‹Р¶РёР№ РєРѕС‚ РЅР° РїСЂРёР»Р°РІРєРµ."
+		return "На площади спорят, что удивительнее: твои хитрые двойные контуры или невозмутимый рыжий кот на прилавке."
 	var cozy_rumors := [
-		"Р’ Р»Р°РІРєРµ СЂСѓРЅРѕР»РѕРіР° РІСЃРµРіРґР° РїР°С…РЅРµС‚ СЃРІРµС‡Р°РјРё Рё С‚С‘РїР»С‹Рј РїРµСЂРіР°РјРµРЅС‚РѕРј.",
-		"РЈ РїРµСЂРµРїСЂР°РІС‹ РіРѕРІРѕСЂСЏС‚, С‡С‚Рѕ РјСЏРіРєРёР№ СЃРІРµС‚ РёР· С‚РІРѕРёС… РѕРєРѕРЅ РІРёРґРµРЅ РґР°Р¶Рµ СЃРєРІРѕР·СЊ РІРµС‡РµСЂРЅРёР№ С‚СѓРјР°РЅ.",
-		"РњР°СЂС‚Р° С…РІР°СЃС‚Р°Р»Р°СЃСЊ, С‡С‚Рѕ СЃ С‚РІРѕРёРј РїСЂРёРµР·РґРѕРј РІ РїРµСЂРµСѓР»РєРµ СЃС‚Р°Р»Рѕ Рё С‚РµРїР»РµРµ, Рё РІРµСЃРµР»РµРµ.",
+		"В лавке рунолога всегда пахнет свечами и тёплым пергаментом.",
+		"У переправы говорят, что мягкий свет из твоих окон виден даже сквозь вечерний туман.",
+		"Марта хвасталась, что с твоим приездом в переулке стало и теплее, и веселее.",
 	]
 	return cozy_rumors[day % cozy_rumors.size()]
 
@@ -3094,11 +3094,11 @@ func _on_nocturnal_event_finished(result: Dictionary) -> void:
 	night_tip_bonus = float(result.get("next_tip_bonus", 0.0))
 	night_buff_note = String(result.get("buff_summary", ""))
 
-	var ev_title: String = String(result.get("outcome_title", result.get("event_title", "РќРѕС‡РЅРѕРµ СЃРѕР±С‹С‚РёРµ")))
+	var ev_title: String = String(result.get("outcome_title", result.get("event_title", "Ночное событие")))
 	var ev_story: String = String(result.get("outcome_story", ""))
 	if not ev_story.is_empty():
 		feedback_log.append({
-			"title": "РќРѕС‡СЊ %d В· %s" % [day, ev_title],
+			"title": "Ночь %d · %s" % [day, ev_title],
 			"story": ev_story,
 		})
 
@@ -3156,7 +3156,7 @@ func _begin_next_morning(keep_night_buffs: bool) -> void:
 		elif not morning_letters.is_empty() and _morning_letters_modal != null:
 			_morning_letters_modal.show_letters(day, morning_letters)
 		elif not night_buff_note.is_empty():
-			_show_toast("вњ¦ РќРѕС‡РЅРѕР№ Р·РЅР°Рє: " + night_buff_note, UITheme.COL_GOLD)
+			_show_toast("✦ Ночной знак: " + night_buff_note, UITheme.COL_GOLD)
 	)
 
 func _on_story_letter_dismissed(tag: String) -> void:
@@ -3173,15 +3173,15 @@ func _on_story_letter_dismissed(tag: String) -> void:
 			_pending_morning_letters.clear()
 			_morning_letters_modal.show_letters(day, letters_copy)
 		elif not night_buff_note.is_empty():
-			_show_toast("вњ¦ РќРѕС‡РЅРѕР№ Р·РЅР°Рє: " + night_buff_note, UITheme.COL_GOLD)
+			_show_toast("✦ Ночной знак: " + night_buff_note, UITheme.COL_GOLD)
 	elif tag == "finale":
 		story_milestones["finale_seen"] = true
 		story_act = StoryCampaign.ACT_ENDLESS
 		gold += 100
 		audio.play_sfx("coin")
 		feedback_log.append({
-			"title": "Р¤РёРЅР°Р» В· Р”РѕРј РЅР° РєСЂР°СЋ РёРјРїРµСЂРёРё",
-			"story": "РџРѕР±РµРі СЃРѕ РЁРїРёР»СЏ Р·Р°РІРµСЂС€С‘РЅ! РўРёС…РѕРІРѕРґСЊРµ РїРѕРґР°СЂРёР»Рѕ С‚РµР±Рµ +100 Р·РѕР»., Р° РІРїРµСЂРµРґРё вЂ” РІРѕР»СЊРЅР°СЏ Р±РµСЃРєРѕРЅРµС‡РЅР°СЏ Р¶РёР·РЅСЊ.",
+			"title": "Финал · Дом на краю империи",
+			"story": "Побег со Шпиля завершён! Тиховодье подарило тебе +100 зол., а впереди — вольная бесконечная жизнь.",
 		})
 		_update_hud()
 		_save_current_game()
@@ -3199,7 +3199,7 @@ func _on_morning_letters_claimed(total_gold: int, total_rep: float) -> void:
 	_update_hud()
 	_save_current_game()
 	if not night_buff_note.is_empty():
-		_show_toast("вњ¦ РќРѕС‡РЅРѕР№ Р·РЅР°Рє: " + night_buff_note, UITheme.COL_GOLD)
+		_show_toast("✦ Ночной знак: " + night_buff_note, UITheme.COL_GOLD)
 	elif not active_town_event.is_empty():
 		_show_toast("%s %s вЂ” %s" % [String(active_town_event["icon"]), String(active_town_event["title"]), String(active_town_event["short"])], UITheme.COL_GOLD)
 
@@ -3216,7 +3216,7 @@ func _load_next_customer(play_entrance_anim: bool) -> void:
 	var hist: Dictionary = customer_history.get(char_id, {})
 	var prefix: String = NarrativeSystems.get_returning_dialogue_prefix(char_id, hist, aff)
 
-	_customer_name_lbl.text = String(current_customer.get("name", "Р“РѕСЂРѕР¶Р°РЅРёРЅ"))
+	_customer_name_lbl.text = String(current_customer.get("name", "Горожанин"))
 	_customer_role_lbl.text = "вЂ” " + String(current_customer.get("role", ""))
 	if _customer_affinity_lbl != null:
 		_customer_affinity_lbl.text = NarrativeSystems.get_affinity_badge_ru(aff)
@@ -3258,7 +3258,7 @@ func _update_hud() -> void:
 	if _gold_lbl != null:
 		_gold_lbl.text = "%d" % gold
 	if _day_lbl != null:
-		_day_lbl.text = "Р”РµРЅСЊ %d" % day
+		_day_lbl.text = "День %d" % day
 	if _town_event_btn != null and not active_town_event.is_empty():
 		_town_event_btn.text = "%s %s" % [String(active_town_event["icon"]), String(active_town_event.get("badge", active_town_event["title"]))]
 	if _shop_atmo != null:
