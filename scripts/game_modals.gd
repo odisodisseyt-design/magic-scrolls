@@ -274,7 +274,11 @@ class SettingsModal extends ColorRect:
 	signal closed()
 	signal volumes_changed(music_v: float, sfx_v: float)
 	signal check_updates_requested()
+	signal install_update_requested()
 
+	var _pending_version: String = ""
+	var _busy: bool = false
+	var _busy_text: String = "Проверка..."
 	var _music_slider: HSlider
 	var _sfx_slider: HSlider
 	var _font_btn: Button
@@ -415,6 +419,7 @@ class SettingsModal extends ColorRect:
 		_channel_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_channel_btn.pressed.connect(func() -> void:
 			SaveManager.update_channel = "release" if SaveManager.update_channel == "debug" else "debug"
+			_pending_version = ""
 			_refresh_toggles()
 		)
 		vb.add_child(_channel_btn)
@@ -425,7 +430,10 @@ class SettingsModal extends ColorRect:
 		_check_update_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		UITheme.style_button(_check_update_btn, Color("#2a3a46"), UITheme.COL_CYAN, 20, UITheme.COL_TEXT_LIGHT)
 		_check_update_btn.pressed.connect(func() -> void:
-			check_updates_requested.emit()
+			if _pending_version != "":
+				install_update_requested.emit()
+			else:
+				check_updates_requested.emit()
 		)
 		vb.add_child(_check_update_btn)
 
@@ -481,6 +489,7 @@ class SettingsModal extends ColorRect:
 		var is_debug := SaveManager.update_channel == "debug"
 		_channel_btn.text = "Канал обновлений: " + ("Дебаг (для теста)" if is_debug else "Релиз")
 		UITheme.style_button(_channel_btn, Color("#2a3a46") if is_debug else Color("#3b261e"), UITheme.COL_CYAN if is_debug else UITheme.COL_BORDER_DIM, 20, UITheme.COL_TEXT_LIGHT)
+		_refresh_update_btn()
 
 	func set_update_status(text: String, is_error: bool = false) -> void:
 		if _update_status == null:
@@ -488,11 +497,28 @@ class SettingsModal extends ColorRect:
 		_update_status.text = text
 		_update_status.add_theme_color_override("font_color", UITheme.COL_BAD if is_error else UITheme.COL_TEXT_MUTED)
 
-	func set_check_busy(busy: bool) -> void:
+	func set_update_available(version: String) -> void:
+		_pending_version = version
+		_refresh_update_btn()
+
+	func set_check_busy(busy: bool, busy_text: String = "Проверка...") -> void:
+		_busy = busy
+		_busy_text = busy_text
+		_refresh_update_btn()
+
+	func _refresh_update_btn() -> void:
 		if _check_update_btn == null:
 			return
-		_check_update_btn.disabled = busy
-		_check_update_btn.text = "Проверка..." if busy else "Проверить обновления"
+		_check_update_btn.disabled = _busy
+		if _busy:
+			_check_update_btn.text = _busy_text
+			UITheme.style_button(_check_update_btn, Color("#2a3a46"), UITheme.COL_CYAN, 20, UITheme.COL_TEXT_LIGHT)
+		elif _pending_version != "":
+			_check_update_btn.text = "Скачать и установить %s" % _pending_version
+			UITheme.style_button(_check_update_btn, Color("#2a5a3a"), UITheme.COL_GOOD, 20, UITheme.COL_TEXT_LIGHT)
+		else:
+			_check_update_btn.text = "Проверить обновления"
+			UITheme.style_button(_check_update_btn, Color("#2a3a46"), UITheme.COL_CYAN, 20, UITheme.COL_TEXT_LIGHT)
 
 
 class KnowledgeBookModal extends ColorRect:

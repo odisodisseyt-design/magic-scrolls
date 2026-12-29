@@ -402,6 +402,7 @@ func _build_ui() -> void:
 		audio.set_sfx_volume(sv)
 	)
 	_settings_modal.check_updates_requested.connect(_on_manual_update_check)
+	_settings_modal.install_update_requested.connect(_on_install_update_requested)
 	_modal_layer.add_child(_settings_modal)
 
 	_confirm_modal = GameModals.ConfirmModal.new()
@@ -1869,6 +1870,8 @@ func _setup_update_manager() -> void:
 	_update_manager = UpdateManagerScript.new()
 	_update_manager.name = "UpdateManager"
 	_update_manager.update_checked.connect(_on_update_checked)
+	_update_manager.download_progress.connect(_on_update_progress)
+	_update_manager.install_result.connect(_on_update_install_result)
 	add_child(_update_manager)
 
 	_update_notice = PanelContainer.new()
@@ -1899,16 +1902,11 @@ func _setup_update_manager() -> void:
 	hb.add_child(_update_notice_label)
 
 	var open_btn := Button.new()
-	open_btn.text = "Открыть"
-	open_btn.custom_minimum_size = Vector2(120, 44)
+	open_btn.text = "Установить"
+	open_btn.custom_minimum_size = Vector2(140, 44)
 	open_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	UITheme.style_button(open_btn, Color("#2a5a3a"), UITheme.COL_GOOD, 16, UITheme.COL_TEXT_LIGHT)
-	open_btn.pressed.connect(func() -> void:
-		if _update_manager != null and _update_manager.has_meta("update_url"):
-			var u := str(_update_manager.get_meta("update_url"))
-			if u != "":
-				OS.shell_open(u)
-	)
+	open_btn.pressed.connect(_on_install_update_requested)
 	hb.add_child(open_btn)
 	_update_notice.set_meta("open_btn", open_btn)
 
@@ -1928,7 +1926,8 @@ func _maybe_auto_check_updates() -> void:
 func _on_manual_update_check() -> void:
 	if _update_manager == null:
 		return
-	_settings_modal.set_check_busy(true)
+	_settings_modal.set_update_available("")
+	_settings_modal.set_check_busy(true, "Проверка...")
 	_settings_modal.set_update_status("Проверяю обновления...")
 	_update_manager.check_for_updates(false)
 
@@ -1940,14 +1939,18 @@ func _on_update_checked(result: Dictionary) -> void:
 
 	var msg := ""
 	var is_error := false
+	if status == "available":
+		pass
+	elif _settings_modal != null:
+		_settings_modal.set_update_available("")
 	match status:
 		"available":
-			var ver := str(result.get("version", ""))
+			var ver: String = str(result.get("version", ""))
 			var cur := str(result.get("current", ""))
 			var url := str(result.get("url", ""))
-			msg = "Доступна новая версия: %s (текущая %s)" % [ver, cur]
-			if _update_manager != null:
-				_update_manager.set_meta("update_url", url)
+			msg = "Доступно обновление: %s (у вас %s)" % [ver, cur]
+			if _settings_modal != null:
+				_settings_modal.set_update_available(ver)
 			_show_update_notice(msg, url)
 		"up_to_date":
 			var ver2 := str(result.get("version", ""))
@@ -1967,6 +1970,78 @@ func _on_update_checked(result: Dictionary) -> void:
 		# silent mode: do not bother user on errors
 		pass
 
+func _on_install_update_requested() -> void:
+	if _update_manager == null or not _update_manager.has_available_update():
+		return
+	if not OS.has_feature("android"):
+		var u: String = _update_manager.get_available_url()
+		if u != "":
+			OS.shell_open(u)
+		return
+	if _update_manager.is_downloading():
+		return
+	var ver: String = _update_manager.get_available_version()
+	if _settings_modal != null:
+		_settings_modal.set_check_busy(true, "Загрузка...")
+		_settings_modal.set_update_status("Загрузка обновления %s..." % ver)
+	if _update_notice != null and _update_notice_label != null and _update_notice.visible:
+		_update_notice_label.text = "Загрузка обновления %s..." % ver
+		_set_notice_btn_loading(true)
+	_update_manager.start_install_update()
+
+func _set_notice_btn_loading(loading: bool) -> void:
+	if _update_notice == null or not _update_notice.has_meta("open_btn"):
+		return
+	var open_btn: Button = _update_notice.get_meta("open_btn")
+	if open_btn == null:
+		return
+	open_btn.disabled = loading
+	open_btn.text = "Загрузка" if loading else "Установить"
+
+func _on_update_progress(downloaded: int, total: int) -> void:
+	var pct := 0
+	var text := ""
+	if total > 0:
+		pct = clampi(int(float(downloaded) / float(total) * 100.0), 0, 99)
+		text = "Загрузка обновления... %d%%" % pct
+	else:
+		text = "Загрузка обновления... %d МБ" % int(float(downloaded) / 1048576.0)
+	if _settings_modal != null:
+		_settings_modal.set_check_busy(true, "Загрузка... %d%%" % pct if total > 0 else "Загрузка...")
+		_settings_modal.set_update_status(text)
+	if _update_notice != null and _update_notice_label != null and _update_notice.visible:
+		_update_notice_label.text = text
+
+func _on_update_install_result(result: Dictionary) -> void:
+	var status := str(result.get("status", "error"))
+	var msg := str(result.get("message", ""))
+	if _settings_modal != null:
+		_settings_modal.set_check_busy(false)
+	if _update_notice != null and _update_notice.visible:
+		_set_notice_btn_loading(false)
+	match status:
+		"installing":
+			if _settings_modal != null:
+				_settings_modal.set_update_status(msg)
+			if _update_notice != null and _update_notice_label != null and _update_notice.visible:
+				_update_notice_label.text = msg
+		"need_permission":
+			if _settings_modal != null:
+				_settings_modal.set_update_status(msg)
+			_show_update_notice(msg, _update_manager.get_available_url() if _update_manager != null else "")
+		"unsupported":
+			var u: String = str(result.get("url", ""))
+			if u != "":
+				OS.shell_open(u)
+		_:
+			var u2 := str(result.get("url", ""))
+			if u2 != "" and not OS.has_feature("android"):
+				OS.shell_open(u2)
+			if _settings_modal != null:
+				_settings_modal.set_update_status(msg, true)
+			if _update_notice != null and _update_notice_label != null and _update_notice.visible:
+				_update_notice_label.text = msg
+
 func _show_update_notice(text: String, url: String) -> void:
 	if _update_notice == null or _update_notice_label == null:
 		return
@@ -1977,6 +2052,8 @@ func _show_update_notice(text: String, url: String) -> void:
 	var open_btn: Button = _update_notice.get_meta("open_btn") if _update_notice.has_meta("open_btn") else null
 	if open_btn != null:
 		open_btn.visible = url != ""
+		open_btn.disabled = false
+		open_btn.text = "Установить"
 	# hide non-important notices after a while
 	if url == "":
 		var t := get_tree().create_timer(4.0)

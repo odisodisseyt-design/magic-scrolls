@@ -11,6 +11,9 @@ Thumbs.db
 /build/
 /Builds/
 /Exports/
+/android/build/
+/android/.build_version
+/android_plugin_src/
 
 # IDE
 .vscode/
