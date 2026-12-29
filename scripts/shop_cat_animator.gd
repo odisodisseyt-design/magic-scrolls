@@ -89,7 +89,7 @@ func _build_cat() -> void:
 	_alert_lbl.position = Vector2(-14, -68)
 	_alert_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_alert_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	_alert_lbl.add_theme_font_size_override("font_size", 16)
+	UITheme.set_font_size(_alert_lbl, 16)
 	_alert_lbl.add_theme_color_override("font_color", UITheme.COL_GOLD)
 	_alert_lbl.add_theme_constant_override("outline_size", 3)
 	_alert_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -190,7 +190,7 @@ func _spawn_floating_cue(symbol: String, col: Color, offset_x: float = 0.0) -> v
 	lbl.position = Vector2(-10.0 + offset_x, -56.0)
 	lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	lbl.add_theme_font_size_override("font_size", 17)
+	UITheme.set_font_size(lbl, 17)
 	lbl.add_theme_color_override("font_color", col)
 	lbl.add_theme_constant_override("outline_size", 3)
 	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))

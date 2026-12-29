@@ -1000,7 +1000,7 @@ class NocturnalEventModal extends Control:
 		_cat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_cat_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_cat_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_cat_lbl.add_theme_font_size_override("font_size", 16)
+		UITheme.set_font_size(_cat_lbl, 16)
 		_cat_lbl.add_theme_color_override("font_color", Color("#b8c4ff"))
 		vb.add_child(_cat_lbl)
 
@@ -1023,7 +1023,7 @@ class NocturnalEventModal extends Control:
 		_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_title_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_title_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_title_lbl.add_theme_font_size_override("font_size", 28)
+		UITheme.set_font_size(_title_lbl, 28)
 		_title_lbl.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		vb.add_child(_title_lbl)
 
@@ -1037,7 +1037,7 @@ class NocturnalEventModal extends Control:
 		_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_body_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_body_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-		_body_lbl.add_theme_font_size_override("font_size", 19)
+		UITheme.set_font_size(_body_lbl, 19)
 		_body_lbl.add_theme_color_override("font_color", UITheme.COL_TEXT_LIGHT)
 		vb.add_child(_body_lbl)
 
@@ -1060,7 +1060,7 @@ class NocturnalEventModal extends Control:
 		_outcome_rewards_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_outcome_rewards_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_outcome_rewards_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_outcome_rewards_lbl.add_theme_font_size_override("font_size", 18)
+		UITheme.set_font_size(_outcome_rewards_lbl, 18)
 		_outcome_rewards_lbl.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		rew_panel.add_child(_outcome_rewards_lbl)
 

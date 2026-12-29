@@ -502,7 +502,7 @@ class MorningLettersModal extends ColorRect:
 		hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		hdr.add_theme_font_override("font", UITheme.get_font_bold())
-		hdr.add_theme_font_size_override("font_size", 26)
+		UITheme.set_font_size(hdr, 26)
 		hdr.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		vb.add_child(hdr)
 
@@ -511,7 +511,7 @@ class MorningLettersModal extends ColorRect:
 		_day_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_day_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_day_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-		_day_lbl.add_theme_font_size_override("font_size", 15)
+		UITheme.set_font_size(_day_lbl, 15)
 		_day_lbl.add_theme_color_override("font_color", UITheme.COL_TEXT_MUTED)
 		vb.add_child(_day_lbl)
 
@@ -523,7 +523,7 @@ class MorningLettersModal extends ColorRect:
 		_gift_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_gift_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_gift_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_gift_lbl.add_theme_font_size_override("font_size", 18)
+		UITheme.set_font_size(_gift_lbl, 18)
 		_gift_lbl.add_theme_color_override("font_color", UITheme.COL_GOOD)
 		vb.add_child(_gift_lbl)
 
@@ -578,7 +578,7 @@ class MorningLettersModal extends ColorRect:
 			from_l.text = String(lt.get("from", "Горожанин"))
 			from_l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			from_l.add_theme_font_override("font", UITheme.get_font_bold())
-			from_l.add_theme_font_size_override("font_size", 17)
+			UITheme.set_font_size(from_l, 17)
 			from_l.add_theme_color_override("font_color", Color("#542510"))
 			tvb.add_child(from_l)
 
@@ -587,7 +587,7 @@ class MorningLettersModal extends ColorRect:
 			body_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			body_l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			body_l.add_theme_font_override("font", UITheme.get_font_regular())
-			body_l.add_theme_font_size_override("font_size", 15)
+			UITheme.set_font_size(body_l, 15)
 			body_l.add_theme_color_override("font_color", UITheme.COL_INK)
 			tvb.add_child(body_l)
 
@@ -601,7 +601,7 @@ class MorningLettersModal extends ColorRect:
 				gl.text = "🎁 Гостинец: " + ", ".join(parts)
 				gl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 				gl.add_theme_font_override("font", UITheme.get_font_bold())
-				gl.add_theme_font_size_override("font_size", 14)
+				UITheme.set_font_size(gl, 14)
 				gl.add_theme_color_override("font_color", Color("#256330"))
 				tvb.add_child(gl)
 

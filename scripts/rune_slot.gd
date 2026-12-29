@@ -87,7 +87,7 @@ func _ready() -> void:
 	_name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_name_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	_name_lbl.add_theme_font_size_override("font_size", 13)
+	UITheme.set_font_size(_name_lbl, 13)
 	_name_lbl.add_theme_color_override("font_color", UITheme.COL_TEXT_LIGHT)
 	_name_lbl.add_theme_constant_override("outline_size", 3)
 	_name_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -104,7 +104,7 @@ func _ready() -> void:
 	_arrow_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_arrow_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_arrow_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	_arrow_lbl.add_theme_font_size_override("font_size", 18)
+	UITheme.set_font_size(_arrow_lbl, 18)
 	_arrow_lbl.add_theme_color_override("font_color", UITheme.COL_GOLD)
 	_arrow_lbl.add_theme_constant_override("outline_size", 3)
 	_arrow_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
@@ -122,7 +122,7 @@ func _ready() -> void:
 	_remove_btn.offset_bottom = rem_sz
 	_remove_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_remove_btn.add_theme_font_override("font", UITheme.get_font_bold())
-	_remove_btn.add_theme_font_size_override("font_size", 16 if touch_dev else 14)
+	UITheme.set_font_size(_remove_btn, 16 if touch_dev else 14)
 	_remove_btn.add_theme_color_override("font_color", Color("#ffd6d0"))
 	_remove_btn.add_theme_stylebox_override("normal", UITheme.make_panel_style(Color("#6e231e", 0.92), Color("#b84b44"), 1, 6, 0, 0))
 	_remove_btn.add_theme_stylebox_override("hover", UITheme.make_panel_style(Color("#942d26"), Color("#ff7a70"), 1, 6, 0, 0))
@@ -264,7 +264,7 @@ func _refresh() -> void:
 	_is_effect_rune = (cat == RuneData.CAT_EFFECT)
 	if _is_effect_rune:
 		_arrow_lbl.offset_right = 28
-		_arrow_lbl.add_theme_font_size_override("font_size", 18)
+		UITheme.set_font_size(_arrow_lbl, 18)
 		_arrow_lbl.text = "✦"
 		_arrow_lbl.add_theme_color_override("font_color", UITheme.COL_AMBER)
 	else:
@@ -272,11 +272,11 @@ func _refresh() -> void:
 		var out_dirs: Array[int] = RuneData.get_output_dirs(rune_id, rune_rot)
 		if out_dirs.size() >= 2:
 			_arrow_lbl.offset_right = 42
-			_arrow_lbl.add_theme_font_size_override("font_size", 14)
+			UITheme.set_font_size(_arrow_lbl, 14)
 			_arrow_lbl.text = arrows[out_dirs[0] % 4] + arrows[out_dirs[1] % 4]
 		elif out_dirs.size() == 1:
 			_arrow_lbl.offset_right = 28
-			_arrow_lbl.add_theme_font_size_override("font_size", 18)
+			UITheme.set_font_size(_arrow_lbl, 18)
 			_arrow_lbl.text = arrows[out_dirs[0] % 4]
 		else:
 			_arrow_lbl.text = ""

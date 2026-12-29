@@ -26,6 +26,37 @@ static var _font_regular: FontVariation
 static var _font_pixel: FontVariation
 static var _atlas_cache: Dictionary = {}
 
+# Global UI font scale (0 = Мелкий, 1 = Обычный, 2 = Большой, 3 = Огромный)
+const FONT_SCALES := [1.0, 1.15, 1.3, 1.5]
+const FONT_SIZE_NAMES := ["Мелкий", "Обычный", "Большой", "Огромный"]
+static var font_scale: float = 1.15
+
+static func get_scale_for_index(idx: int) -> float:
+	return float(FONT_SCALES[clampi(idx, 0, FONT_SCALES.size() - 1)])
+
+static func get_scale_name(idx: int) -> String:
+	return String(FONT_SIZE_NAMES[clampi(idx, 0, FONT_SIZE_NAMES.size() - 1)])
+
+static func fs(base: int) -> int:
+	return maxi(9, int(round(float(base) * font_scale)))
+
+# Applies a scaled font size override and remembers the base size so the whole
+# UI can be rescaled live without rebuilding.
+static func set_font_size(ctrl: Control, base: int) -> void:
+	ctrl.set_meta("ui_base_font_size", base)
+	ctrl.add_theme_font_size_override("font_size", fs(base))
+
+static func apply_font_scale(root: Node) -> void:
+	ThemeDB.fallback_font_size = fs(16)
+	_rescale_node(root)
+
+static func _rescale_node(node: Node) -> void:
+	if node is Control and node.has_meta("ui_base_font_size"):
+		var base: int = int(node.get_meta("ui_base_font_size"))
+		(node as Control).add_theme_font_size_override("font_size", fs(base))
+	for child in node.get_children():
+		_rescale_node(child)
+
 static func get_font_bold() -> FontVariation:
 	if _font_bold == null:
 		_font_bold = _make_font("res://assets/fonts/Spectral-Bold.ttf")
@@ -133,7 +164,7 @@ static func make_stone_tile_style(bg: Color, border: Color, border_w: int = 2, p
 static func style_button(btn: Button, bg: Color, border: Color, font_size: int = 20, text_col: Color = COL_TEXT_LIGHT) -> void:
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.add_theme_font_override("font", get_font_bold())
-	btn.add_theme_font_size_override("font_size", font_size)
+	set_font_size(btn, font_size)
 	btn.add_theme_color_override("font_color", text_col)
 	btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
 	btn.add_theme_color_override("font_pressed_color", COL_GOLD)
@@ -146,7 +177,7 @@ static func style_button(btn: Button, bg: Color, border: Color, font_size: int =
 static func style_parchment_button(btn: Button, font_size: int = 16) -> void:
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.add_theme_font_override("font", get_font_bold())
-	btn.add_theme_font_size_override("font_size", font_size)
+	set_font_size(btn, font_size)
 	btn.add_theme_color_override("font_color", Color("#3b2112"))
 	btn.add_theme_color_override("font_hover_color", Color("#1e0e06"))
 	btn.add_theme_color_override("font_pressed_color", Color("#6e2219"))

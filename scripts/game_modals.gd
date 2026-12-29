@@ -130,7 +130,7 @@ class MainMenuScreen extends Control:
 		title.text = "МАГИЯ СВИТКОВ"
 		title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		title.add_theme_font_override("font", UITheme.get_font_bold())
-		title.add_theme_font_size_override("font_size", 42)
+		UITheme.set_font_size(title, 42)
 		title.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		title.add_theme_constant_override("outline_size", 5)
 		title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.92))
@@ -141,7 +141,7 @@ class MainMenuScreen extends Control:
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		sub.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		sub.add_theme_font_override("font", UITheme.get_font_regular())
-		sub.add_theme_font_size_override("font_size", 21)
+		UITheme.set_font_size(sub, 21)
 		sub.add_theme_color_override("font_color", UITheme.COL_PARCHMENT)
 		sub.add_theme_constant_override("outline_size", 3)
 		sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
@@ -240,7 +240,7 @@ class PauseModal extends ColorRect:
 		hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		hdr.add_theme_font_override("font", UITheme.get_font_bold())
-		hdr.add_theme_font_size_override("font_size", 34)
+		UITheme.set_font_size(hdr, 34)
 		hdr.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		vb.add_child(hdr)
 
@@ -277,10 +277,11 @@ class SettingsModal extends ColorRect:
 
 	var _music_slider: HSlider
 	var _sfx_slider: HSlider
+	var _font_btn: Button
 	var _haptic_btn: Button
 	var _speed_btn: Button
 	var _silent_update_btn: Button
-	var _channel_opt: OptionButton
+	var _channel_btn: Button
 	var _check_update_btn: Button
 	var _update_status: Label
 
@@ -291,17 +292,30 @@ class SettingsModal extends ColorRect:
 		_build()
 
 	func _build() -> void:
+		var margin := MarginContainer.new()
+		margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		margin.add_theme_constant_override("margin_left", 20)
+		margin.add_theme_constant_override("margin_right", 20)
+		margin.add_theme_constant_override("margin_top", 20)
+		margin.add_theme_constant_override("margin_bottom", 20)
+		add_child(margin)
+
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		margin.add_child(scroll)
+
 		var center := CenterContainer.new()
-		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		add_child(center)
+		center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.add_child(center)
 
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(560, 0)
-		card.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#2a1912"), UITheme.COL_BORDER_GOLD, 4, 14, 28, 24))
+		card.custom_minimum_size = Vector2(600, 0)
+		card.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#2a1912"), UITheme.COL_BORDER_GOLD, 4, 14, 24, 20))
 		center.add_child(card)
 
 		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 14)
+		vb.add_theme_constant_override("separation", 12)
 		card.add_child(vb)
 
 		var hdr := Label.new()
@@ -309,7 +323,7 @@ class SettingsModal extends ColorRect:
 		hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		hdr.add_theme_font_override("font", UITheme.get_font_bold())
-		hdr.add_theme_font_size_override("font_size", 32)
+		UITheme.set_font_size(hdr, 32)
 		hdr.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		vb.add_child(hdr)
 
@@ -338,6 +352,19 @@ class SettingsModal extends ColorRect:
 			volumes_changed.emit(SaveManager.music_volume, v)
 		)
 		vb.add_child(_sfx_slider)
+
+		# Font size selector (applies live)
+		_font_btn = Button.new()
+		_font_btn.custom_minimum_size = Vector2(0, 58)
+		_font_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_font_btn.pressed.connect(func() -> void:
+			SaveManager.font_size_index = (SaveManager.font_size_index + 1) % UITheme.FONT_SCALES.size()
+			UITheme.font_scale = UITheme.get_scale_for_index(SaveManager.font_size_index)
+			UITheme.apply_font_scale(get_tree().root)
+			_refresh_toggles()
+			SaveManager.save_settings()
+		)
+		vb.add_child(_font_btn)
 
 		# Haptics toggle
 		_haptic_btn = Button.new()
@@ -370,7 +397,7 @@ class SettingsModal extends ColorRect:
 		upd_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		upd_hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		upd_hdr.add_theme_font_override("font", UITheme.get_font_bold())
-		upd_hdr.add_theme_font_size_override("font_size", 22)
+		UITheme.set_font_size(upd_hdr, 22)
 		upd_hdr.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		vb.add_child(upd_hdr)
 
@@ -383,25 +410,14 @@ class SettingsModal extends ColorRect:
 		)
 		vb.add_child(_silent_update_btn)
 
-		var ch_row := HBoxContainer.new()
-		ch_row.add_theme_constant_override("separation", 10)
-		vb.add_child(ch_row)
-
-		var ch_lbl := _lbl("Канал:")
-		ch_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ch_row.add_child(ch_lbl)
-
-		_channel_opt = OptionButton.new()
-		_channel_opt.custom_minimum_size = Vector2(260, 48)
-		_channel_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_channel_opt.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		_channel_opt.add_item("Релиз", 0)
-		_channel_opt.add_item("Дебаг (для теста)", 1)
-		_channel_opt.item_selected.connect(func(idx: int) -> void:
-			SaveManager.update_channel = "debug" if idx == 1 else "release"
+		_channel_btn = Button.new()
+		_channel_btn.custom_minimum_size = Vector2(0, 54)
+		_channel_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_channel_btn.pressed.connect(func() -> void:
+			SaveManager.update_channel = "release" if SaveManager.update_channel == "debug" else "debug"
 			_refresh_toggles()
 		)
-		ch_row.add_child(_channel_opt)
+		vb.add_child(_channel_btn)
 
 		_check_update_btn = Button.new()
 		_check_update_btn.text = "Проверить обновления"
@@ -419,7 +435,7 @@ class SettingsModal extends ColorRect:
 		_update_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_update_status.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_update_status.add_theme_font_override("font", UITheme.get_font_regular())
-		_update_status.add_theme_font_size_override("font_size", 17)
+		UITheme.set_font_size(_update_status, 17)
 		_update_status.add_theme_color_override("font_color", UITheme.COL_TEXT_MUTED)
 		vb.add_child(_update_status)
 
@@ -441,7 +457,7 @@ class SettingsModal extends ColorRect:
 		l.text = t
 		l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		l.add_theme_font_override("font", UITheme.get_font_bold())
-		l.add_theme_font_size_override("font_size", 20)
+		UITheme.set_font_size(l, 20)
 		l.add_theme_color_override("font_color", UITheme.COL_TEXT_LIGHT)
 		return l
 
@@ -449,18 +465,22 @@ class SettingsModal extends ColorRect:
 		SaveManager.load_settings()
 		_music_slider.set_value_no_signal(SaveManager.music_volume)
 		_sfx_slider.set_value_no_signal(SaveManager.sfx_volume)
-		_channel_opt.select(1 if SaveManager.update_channel == "debug" else 0)
 		set_update_status("Текущая версия: %s" % str(ProjectSettings.get_setting("application/config/version", "1.0")))
 		_refresh_toggles()
 		visible = true
 
 	func _refresh_toggles() -> void:
+		_font_btn.text = "Размер шрифта: " + UITheme.get_scale_name(SaveManager.font_size_index)
+		UITheme.style_button(_font_btn, Color("#3d2f46"), UITheme.COL_GOLD, 20, UITheme.COL_TEXT_LIGHT)
 		_haptic_btn.text = "Вибрация: " + ("ВКЛ" if SaveManager.haptics_enabled else "ВЫКЛ")
 		UITheme.style_button(_haptic_btn, Color("#244234") if SaveManager.haptics_enabled else Color("#3b261e"), UITheme.COL_GOOD if SaveManager.haptics_enabled else UITheme.COL_BORDER_DIM, 20, UITheme.COL_TEXT_LIGHT)
 		_speed_btn.text = "Скорость текста: " + ("БЫСТРАЯ" if SaveManager.fast_text else "ОБЫЧНАЯ")
 		UITheme.style_button(_speed_btn, Color("#223a46") if SaveManager.fast_text else Color("#3b261e"), UITheme.COL_CYAN if SaveManager.fast_text else UITheme.COL_BORDER_DIM, 20, UITheme.COL_TEXT_LIGHT)
 		_silent_update_btn.text = "Бесшумные обновления: " + ("ВКЛ" if SaveManager.silent_updates else "ВЫКЛ")
 		UITheme.style_button(_silent_update_btn, Color("#244234") if SaveManager.silent_updates else Color("#3b261e"), UITheme.COL_GOOD if SaveManager.silent_updates else UITheme.COL_BORDER_DIM, 20, UITheme.COL_TEXT_LIGHT)
+		var is_debug := SaveManager.update_channel == "debug"
+		_channel_btn.text = "Канал обновлений: " + ("Дебаг (для теста)" if is_debug else "Релиз")
+		UITheme.style_button(_channel_btn, Color("#2a3a46") if is_debug else Color("#3b261e"), UITheme.COL_CYAN if is_debug else UITheme.COL_BORDER_DIM, 20, UITheme.COL_TEXT_LIGHT)
 
 	func set_update_status(text: String, is_error: bool = false) -> void:
 		if _update_status == null:
@@ -515,7 +535,7 @@ class KnowledgeBookModal extends ColorRect:
 		hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		hdr.add_theme_font_override("font", UITheme.get_font_bold())
-		hdr.add_theme_font_size_override("font_size", 28)
+		UITheme.set_font_size(hdr, 28)
 		hdr.add_theme_color_override("font_color", Color("#4f2310"))
 		vb.add_child(hdr)
 
@@ -602,7 +622,7 @@ class KnowledgeBookModal extends ColorRect:
 				txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				txt.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 				txt.add_theme_font_override("font", UITheme.get_font_regular())
-				txt.add_theme_font_size_override("font_size", 16)
+				UITheme.set_font_size(txt, 16)
 				txt.add_theme_color_override("font_color", UITheme.COL_INK)
 				hb.add_child(txt)
 				_content_vb.add_child(row)
@@ -692,7 +712,7 @@ class KnowledgeBookModal extends ColorRect:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		l.add_theme_font_override("font", UITheme.get_font_regular())
-		l.add_theme_font_size_override("font_size", 16)
+		UITheme.set_font_size(l, 16)
 		l.add_theme_color_override("font_color", UITheme.COL_INK)
 		hb.add_child(l)
 
@@ -727,7 +747,7 @@ class KnowledgeBookModal extends ColorRect:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		l.add_theme_font_override("font", UITheme.get_font_regular())
-		l.add_theme_font_size_override("font_size", 17)
+		UITheme.set_font_size(l, 17)
 		l.add_theme_color_override("font_color", UITheme.COL_INK)
 		card.add_child(l)
 		_content_vb.add_child(card)
@@ -767,7 +787,7 @@ class DaySummaryModal extends ColorRect:
 		_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_title_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_title_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_title_lbl.add_theme_font_size_override("font_size", 30)
+		UITheme.set_font_size(_title_lbl, 30)
 		_title_lbl.add_theme_color_override("font_color", Color("#542410"))
 		vb.add_child(_title_lbl)
 
@@ -781,7 +801,7 @@ class DaySummaryModal extends ColorRect:
 		_ledger_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_ledger_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_ledger_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_ledger_lbl.add_theme_font_size_override("font_size", 21)
+		UITheme.set_font_size(_ledger_lbl, 21)
 		_ledger_lbl.add_theme_color_override("font_color", UITheme.COL_INK)
 		vb.add_child(_ledger_lbl)
 
@@ -794,7 +814,7 @@ class DaySummaryModal extends ColorRect:
 		_rumor_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_rumor_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_rumor_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-		_rumor_lbl.add_theme_font_size_override("font_size", 18)
+		UITheme.set_font_size(_rumor_lbl, 18)
 		_rumor_lbl.add_theme_color_override("font_color", Color("#472714"))
 		rumor_box.add_child(_rumor_lbl)
 
@@ -863,7 +883,7 @@ class ConfirmModal extends ColorRect:
 		_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_title_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_title_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_title_lbl.add_theme_font_size_override("font_size", 28)
+		UITheme.set_font_size(_title_lbl, 28)
 		_title_lbl.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		vb.add_child(_title_lbl)
 
@@ -872,7 +892,7 @@ class ConfirmModal extends ColorRect:
 		_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_body_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_body_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-		_body_lbl.add_theme_font_size_override("font_size", 19)
+		UITheme.set_font_size(_body_lbl, 19)
 		_body_lbl.add_theme_color_override("font_color", UITheme.COL_TEXT_LIGHT)
 		vb.add_child(_body_lbl)
 

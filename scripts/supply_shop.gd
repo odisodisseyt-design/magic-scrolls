@@ -525,7 +525,7 @@ class ShopDecorLayer extends Control:
 		ch_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ch_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		ch_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		ch_lbl.add_theme_font_size_override("font_size", 16)
+		UITheme.set_font_size(ch_lbl, 16)
 		ch_lbl.add_theme_color_override("font_color", Color("#fff5cc"))
 		_chandelier_panel.add_child(ch_lbl)
 		_back_host.add_child(_chandelier_panel)
@@ -759,7 +759,7 @@ class ShopDecorLayer extends Control:
 		astro_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		astro_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		astro_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		astro_lbl.add_theme_font_size_override("font_size", 16)
+		UITheme.set_font_size(astro_lbl, 16)
 		astro_lbl.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		_astrolabe_ring.add_child(astro_lbl)
 		_astrolabe_btn.add_child(_astrolabe_ring)
@@ -1095,7 +1095,7 @@ class SupplyShopModal extends ColorRect:
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		title.add_theme_font_override("font", UITheme.get_font_bold())
-		title.add_theme_font_size_override("font_size", 30)
+		UITheme.set_font_size(title, 30)
 		title.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		hdr_hb.add_child(title)
 
@@ -1119,7 +1119,7 @@ class SupplyShopModal extends ColorRect:
 		_gold_lbl.text = "50 зол."
 		_gold_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_gold_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_gold_lbl.add_theme_font_size_override("font_size", 21)
+		UITheme.set_font_size(_gold_lbl, 21)
 		_gold_lbl.add_theme_color_override("font_color", UITheme.COL_GOLD)
 		g_hb.add_child(_gold_lbl)
 
@@ -1214,7 +1214,7 @@ class SupplyShopModal extends ColorRect:
 		glbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		glbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		glbl.add_theme_font_override("font", UITheme.get_font_bold())
-		glbl.add_theme_font_size_override("font_size", 17)
+		UITheme.set_font_size(glbl, 17)
 		glbl.add_theme_color_override("font_color", UITheme.COL_AMBER)
 		_list_vb.add_child(glbl)
 
@@ -1292,7 +1292,7 @@ class SupplyShopModal extends ColorRect:
 				hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				hint_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 				hint_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-				hint_lbl.add_theme_font_size_override("font_size", 13)
+				UITheme.set_font_size(hint_lbl, 13)
 				hint_lbl.add_theme_color_override("font_color", UITheme.COL_TEXT_MUTED)
 				_list_vb.add_child(hint_lbl)
 
@@ -1352,7 +1352,7 @@ class SupplyShopModal extends ColorRect:
 		name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name_l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		name_l.add_theme_font_override("font", UITheme.get_font_bold())
-		name_l.add_theme_font_size_override("font_size", 17)
+		UITheme.set_font_size(name_l, 17)
 		name_l.add_theme_color_override("font_color", Color("#471f0e"))
 		info_vb.add_child(name_l)
 
@@ -1361,7 +1361,7 @@ class SupplyShopModal extends ColorRect:
 		desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		desc_l.add_theme_font_override("font", UITheme.get_font_regular())
-		desc_l.add_theme_font_size_override("font_size", 14)
+		UITheme.set_font_size(desc_l, 14)
 		desc_l.add_theme_color_override("font_color", UITheme.COL_INK)
 		info_vb.add_child(desc_l)
 
@@ -1427,7 +1427,7 @@ class SupplyShopModal extends ColorRect:
 		name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name_l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		name_l.add_theme_font_override("font", UITheme.get_font_bold())
-		name_l.add_theme_font_size_override("font_size", 17)
+		UITheme.set_font_size(name_l, 17)
 		name_l.add_theme_color_override("font_color", Color("#471f0e"))
 		info_vb.add_child(name_l)
 
@@ -1439,7 +1439,7 @@ class SupplyShopModal extends ColorRect:
 		desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		desc_l.add_theme_font_override("font", UITheme.get_font_regular())
-		desc_l.add_theme_font_size_override("font_size", 14)
+		UITheme.set_font_size(desc_l, 14)
 		desc_l.add_theme_color_override("font_color", UITheme.COL_INK)
 		info_vb.add_child(desc_l)
 
@@ -1498,7 +1498,7 @@ class SupplyShopModal extends ColorRect:
 		name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name_l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		name_l.add_theme_font_override("font", UITheme.get_font_bold())
-		name_l.add_theme_font_size_override("font_size", 17)
+		UITheme.set_font_size(name_l, 17)
 		name_l.add_theme_color_override("font_color", Color("#471f0e"))
 		info_vb.add_child(name_l)
 
@@ -1507,7 +1507,7 @@ class SupplyShopModal extends ColorRect:
 		desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		desc_l.add_theme_font_override("font", UITheme.get_font_regular())
-		desc_l.add_theme_font_size_override("font_size", 14)
+		UITheme.set_font_size(desc_l, 14)
 		desc_l.add_theme_color_override("font_color", UITheme.COL_INK)
 		info_vb.add_child(desc_l)
 

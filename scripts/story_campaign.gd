@@ -883,7 +883,7 @@ class StoryLetterModal extends ColorRect:
 		_badge_lbl.text = "✦ ПОБЕГ СО ШПИЛЯ ✦"
 		_badge_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_badge_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_badge_lbl.add_theme_font_size_override("font_size", 16)
+		UITheme.set_font_size(_badge_lbl, 16)
 		_badge_lbl.add_theme_color_override("font_color", Color("#7c3d16"))
 		hdr_hb.add_child(_badge_lbl)
 
@@ -892,7 +892,7 @@ class StoryLetterModal extends ColorRect:
 		_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_title_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_title_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_title_lbl.add_theme_font_size_override("font_size", 30)
+		UITheme.set_font_size(_title_lbl, 30)
 		_title_lbl.add_theme_color_override("font_color", Color("#4a1f0c"))
 		vb.add_child(_title_lbl)
 
@@ -900,7 +900,7 @@ class StoryLetterModal extends ColorRect:
 		_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_sub_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_sub_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-		_sub_lbl.add_theme_font_size_override("font_size", 16)
+		UITheme.set_font_size(_sub_lbl, 16)
 		_sub_lbl.add_theme_color_override("font_color", Color("#754c29"))
 		vb.add_child(_sub_lbl)
 
@@ -919,7 +919,7 @@ class StoryLetterModal extends ColorRect:
 		_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_body_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_body_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-		_body_lbl.add_theme_font_size_override("font_size", 19)
+		UITheme.set_font_size(_body_lbl, 19)
 		_body_lbl.add_theme_color_override("font_color", UITheme.COL_INK)
 		body_scroll.add_child(_body_lbl)
 
@@ -932,7 +932,7 @@ class StoryLetterModal extends ColorRect:
 		_footer_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_footer_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_footer_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		_footer_lbl.add_theme_font_size_override("font_size", 16)
+		UITheme.set_font_size(_footer_lbl, 16)
 		_footer_lbl.add_theme_color_override("font_color", Color("#542a12"))
 		foot_box.add_child(_footer_lbl)
 

@@ -145,6 +145,8 @@ var _help_overlay: Control
 
 func _ready() -> void:
 	SaveManager.load_settings()
+	UITheme.font_scale = UITheme.get_scale_for_index(SaveManager.font_size_index)
+	ThemeDB.fallback_font_size = UITheme.fs(16)
 	is_touch = DisplayServer.is_touchscreen_available() or OS.has_feature("web_android") or OS.has_feature("web_ios")
 	grid_state.resize(16)
 	for i in range(16):
@@ -522,7 +524,7 @@ func _make_stat_chip(sheet: String, cols: int, idx: int, initial_text: String, c
 	lbl.text = initial_text
 	lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	lbl.add_theme_font_size_override("font_size", font_sz)
+	UITheme.set_font_size(lbl, font_sz)
 	lbl.add_theme_color_override("font_color", col)
 	lbl.add_theme_constant_override("outline_size", 3)
 	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -744,7 +746,7 @@ func _build_upper_shop(parent: Control) -> void:
 	_customer_name_lbl.text = "Борис"
 	_customer_name_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_customer_name_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	_customer_name_lbl.add_theme_font_size_override("font_size", 19)
+	UITheme.set_font_size(_customer_name_lbl, 19)
 	_customer_name_lbl.add_theme_color_override("font_color", Color("#542510"))
 	_customer_name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head_hb.add_child(_customer_name_lbl)
@@ -755,7 +757,7 @@ func _build_upper_shop(parent: Control) -> void:
 	_customer_role_lbl.clip_text = true
 	_customer_role_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_customer_role_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-	_customer_role_lbl.add_theme_font_size_override("font_size", 15)
+	UITheme.set_font_size(_customer_role_lbl, 15)
 	_customer_role_lbl.add_theme_color_override("font_color", Color("#6e492e"))
 	_customer_role_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head_hb.add_child(_customer_role_lbl)
@@ -764,7 +766,7 @@ func _build_upper_shop(parent: Control) -> void:
 	_customer_affinity_lbl.text = ""
 	_customer_affinity_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_customer_affinity_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	_customer_affinity_lbl.add_theme_font_size_override("font_size", 13)
+	UITheme.set_font_size(_customer_affinity_lbl, 13)
 	_customer_affinity_lbl.add_theme_color_override("font_color", Color("#a63c48"))
 	_customer_affinity_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head_hb.add_child(_customer_affinity_lbl)
@@ -790,7 +792,7 @@ func _build_upper_shop(parent: Control) -> void:
 	_speech_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_speech_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_speech_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-	_speech_lbl.add_theme_font_size_override("font_size", 16 if is_touch else 15)
+	UITheme.set_font_size(_speech_lbl, 16 if is_touch else 15)
 	_speech_lbl.add_theme_color_override("font_color", UITheme.COL_INK)
 	_speech_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	speech_scroll.add_child(_speech_lbl)
@@ -809,7 +811,7 @@ func _build_upper_shop(parent: Control) -> void:
 	_weather_badge_lbl.text = "⛈ Гроза: вода и молния усилены!"
 	_weather_badge_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_weather_badge_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	_weather_badge_lbl.add_theme_font_size_override("font_size", 13)
+	UITheme.set_font_size(_weather_badge_lbl, 13)
 	_weather_badge_lbl.add_theme_color_override("font_color", Color("#9ef4ff"))
 	_weather_badge.add_child(_weather_badge_lbl)
 
@@ -1049,7 +1051,7 @@ func _spawn_prop_floating_note(parent_ctrl: Control, symbol: String, col: Color)
 	lbl.position = Vector2(parent_ctrl.size.x * 0.4, -10.0)
 	lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	lbl.add_theme_font_size_override("font_size", 18)
+	UITheme.set_font_size(lbl, 18)
 	lbl.add_theme_color_override("font_color", col)
 	lbl.add_theme_constant_override("outline_size", 3)
 	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -1171,7 +1173,7 @@ func _build_middle_workspace(parent: Control) -> void:
 	_selected_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_selected_info_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_selected_info_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	_selected_info_lbl.add_theme_font_size_override("font_size", 15)
+	UITheme.set_font_size(_selected_info_lbl, 15)
 	_selected_info_lbl.add_theme_color_override("font_color", UITheme.COL_INK)
 	info_panel.add_child(_selected_info_lbl)
 
@@ -1223,7 +1225,7 @@ func _build_middle_workspace(parent: Control) -> void:
 	_test_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_test_toast_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_test_toast_lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	_test_toast_lbl.add_theme_font_size_override("font_size", 16)
+	UITheme.set_font_size(_test_toast_lbl, 16)
 	_test_toast_lbl.add_theme_color_override("font_color", UITheme.COL_CYAN)
 	_test_toast_panel.add_child(_test_toast_lbl)
 
@@ -1260,7 +1262,7 @@ func _build_middle_workspace(parent: Control) -> void:
 	tags_title.text = "Теги свитка:"
 	tags_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	tags_title.add_theme_font_override("font", UITheme.get_font_bold())
-	tags_title.add_theme_font_size_override("font_size", 13)
+	UITheme.set_font_size(tags_title, 13)
 	tags_title.add_theme_color_override("font_color", Color("#5e361c"))
 	tags_vb.add_child(tags_title)
 
@@ -1520,7 +1522,7 @@ func _make_diegetic_action_button(
 	lbl.text = label_text
 	lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	lbl.add_theme_font_size_override("font_size", font_sz)
+	UITheme.set_font_size(lbl, font_sz)
 	lbl.add_theme_color_override("font_color", text_col)
 	lbl.add_theme_constant_override("outline_size", 3)
 	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -1537,7 +1539,7 @@ func _style_category_tab(btn: Button, cat_id: String, is_active: bool) -> void:
 	var accent: Color = _get_category_accent(cat_id)
 	var font_sz: int = 16 if is_touch else 15
 	btn.add_theme_font_override("font", UITheme.get_font_bold())
-	btn.add_theme_font_size_override("font_size", font_sz)
+	UITheme.set_font_size(btn, font_sz)
 	btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
 	btn.add_theme_color_override("font_pressed_color", UITheme.COL_GOLD)
 	if is_active:
@@ -1636,7 +1638,7 @@ func _build_outcome_modal(parent: CanvasLayer) -> void:
 	_outcome_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_outcome_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_outcome_title.add_theme_font_override("font", UITheme.get_font_bold())
-	_outcome_title.add_theme_font_size_override("font_size", 28)
+	UITheme.set_font_size(_outcome_title, 28)
 	_outcome_title.add_theme_color_override("font_color", Color("#5e2c14"))
 	vb.add_child(_outcome_title)
 
@@ -1645,7 +1647,7 @@ func _build_outcome_modal(parent: CanvasLayer) -> void:
 	_outcome_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_outcome_story.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_outcome_story.add_theme_font_override("font", UITheme.get_font_regular())
-	_outcome_story.add_theme_font_size_override("font_size", 20)
+	UITheme.set_font_size(_outcome_story, 20)
 	_outcome_story.add_theme_color_override("font_color", UITheme.COL_INK)
 	vb.add_child(_outcome_story)
 
@@ -1653,7 +1655,7 @@ func _build_outcome_modal(parent: CanvasLayer) -> void:
 	_outcome_rewards.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_outcome_rewards.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_outcome_rewards.add_theme_font_override("font", UITheme.get_font_bold())
-	_outcome_rewards.add_theme_font_size_override("font_size", 22)
+	UITheme.set_font_size(_outcome_rewards, 22)
 	_outcome_rewards.add_theme_color_override("font_color", Color("#2a5e32"))
 	vb.add_child(_outcome_rewards)
 
@@ -1691,7 +1693,7 @@ func _build_help_modal(parent: CanvasLayer) -> void:
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	h.add_theme_font_override("font", UITheme.get_font_bold())
-	h.add_theme_font_size_override("font_size", 28)
+	UITheme.set_font_size(h, 28)
 	h.add_theme_color_override("font_color", UITheme.COL_GOLD)
 	vb.add_child(h)
 
@@ -1700,7 +1702,7 @@ func _build_help_modal(parent: CanvasLayer) -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	body.add_theme_font_override("font", UITheme.get_font_regular())
-	body.add_theme_font_size_override("font_size", 18)
+	UITheme.set_font_size(body, 18)
 	body.add_theme_color_override("font_color", UITheme.COL_TEXT_LIGHT)
 	vb.add_child(body)
 
@@ -1892,7 +1894,7 @@ func _setup_update_manager() -> void:
 	_update_notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_update_notice_label.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_update_notice_label.add_theme_font_override("font", UITheme.get_font_regular())
-	_update_notice_label.add_theme_font_size_override("font_size", 16)
+	UITheme.set_font_size(_update_notice_label, 16)
 	_update_notice_label.add_theme_color_override("font_color", UITheme.COL_TEXT_LIGHT)
 	hb.add_child(_update_notice_label)
 
@@ -2722,7 +2724,7 @@ func _rebuild_output_tags() -> void:
 		empty_lbl.text = "Соедините Источник → Модификаторы → Эффект"
 		empty_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		empty_lbl.add_theme_font_override("font", UITheme.get_font_regular())
-		empty_lbl.add_theme_font_size_override("font_size", 14)
+		UITheme.set_font_size(empty_lbl, 14)
 		empty_lbl.add_theme_color_override("font_color", Color("#664428"))
 		_tags_flow.add_child(empty_lbl)
 		return
@@ -2735,7 +2737,7 @@ func _rebuild_output_tags() -> void:
 		lbl.text = "вњ¦ " + String(t["text"])
 		lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		lbl.add_theme_font_override("font", UITheme.get_font_bold())
-		lbl.add_theme_font_size_override("font_size", 13)
+		UITheme.set_font_size(lbl, 13)
 		lbl.add_theme_color_override("font_color", col.lightened(0.35))
 		pill.add_child(lbl)
 		_tags_flow.add_child(pill)
@@ -3226,7 +3228,7 @@ func _load_next_customer(play_entrance_anim: bool) -> void:
 		base_fs = 13
 	elif _speech_full_text.length() > 195:
 		base_fs = 14
-	_speech_lbl.add_theme_font_size_override("font_size", base_fs)
+	UITheme.set_font_size(_speech_lbl, base_fs)
 	_speech_lbl.text = _speech_full_text
 	_speech_visible_chars = 0.0
 	_speech_lbl.visible_characters = 0

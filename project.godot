@@ -5,7 +5,8 @@ config_version=5
 
 config/name="Магия свитков"
 run/main_scene="res://scenes/main.tscn"
-config/version="1.0.4"
+config/version="1.0.5"
+config/icon="res://icon.png"
 config/features=PackedStringArray("4.5")
 
 [autoload]

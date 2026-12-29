@@ -198,7 +198,7 @@ func setup(data: Dictionary, is_touch: bool) -> void:
 	_storm_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_storm_badge.offset_left = -18
 	_storm_badge.offset_bottom = 18
-	_storm_badge.add_theme_font_size_override("font_size", 14)
+	UITheme.set_font_size(_storm_badge, 14)
 	_storm_badge.add_theme_color_override("font_color", Color("#78f0ff"))
 	_storm_badge.visible = false
 	_storm_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -209,7 +209,7 @@ func setup(data: Dictionary, is_touch: bool) -> void:
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	lbl.add_theme_font_override("font", UITheme.get_font_bold())
-	lbl.add_theme_font_size_override("font_size", 15 if is_touch else 14)
+	UITheme.set_font_size(lbl, 15 if is_touch else 14)
 	lbl.add_theme_color_override("font_color", UITheme.COL_TEXT_LIGHT)
 	lbl.add_theme_constant_override("outline_size", 2)
 	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.88))

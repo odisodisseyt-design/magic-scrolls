@@ -13,6 +13,7 @@ static var haptics_enabled: bool = true
 static var fast_text: bool = false
 static var silent_updates: bool = true
 static var update_channel: String = "release" # "release" | "debug"
+static var font_size_index: int = 1 # 0 = Мелкий, 1 = Обычный, 2 = Большой, 3 = Огромный
 static var _settings_loaded: bool = false
 
 static func load_settings() -> void:
@@ -28,6 +29,7 @@ static func load_settings() -> void:
 		silent_updates = bool(cfg.get_value("updates", "silent_updates", true))
 		var ch := String(cfg.get_value("updates", "channel", "release"))
 		update_channel = "debug" if ch == "debug" else "release"
+		font_size_index = clampi(int(cfg.get_value("ui", "font_size_index", 1)), 0, 3)
 
 static func save_settings() -> void:
 	var cfg := ConfigFile.new()
@@ -37,6 +39,7 @@ static func save_settings() -> void:
 	cfg.set_value("gameplay", "fast_text", fast_text)
 	cfg.set_value("updates", "silent_updates", silent_updates)
 	cfg.set_value("updates", "channel", update_channel)
+	cfg.set_value("ui", "font_size_index", font_size_index)
 	cfg.save(SETTINGS_PATH)
 
 static func trigger_haptic(duration_ms: int = 28) -> void:
