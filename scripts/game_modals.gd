@@ -275,6 +275,7 @@ class SettingsModal extends ColorRect:
 	signal volumes_changed(music_v: float, sfx_v: float)
 	signal check_updates_requested()
 	signal install_update_requested()
+	signal feedback_requested()
 
 	var _pending_version: String = ""
 	var _busy: bool = false
@@ -447,6 +448,20 @@ class SettingsModal extends ColorRect:
 		_update_status.add_theme_color_override("font_color", UITheme.COL_TEXT_MUTED)
 		vb.add_child(_update_status)
 
+		var fb_sep := HSeparator.new()
+		fb_sep.modulate = Color(1, 1, 1, 0.35)
+		vb.add_child(fb_sep)
+
+		var feedback_btn := Button.new()
+		feedback_btn.text = "Обратная связь"
+		feedback_btn.custom_minimum_size = Vector2(0, 54)
+		feedback_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		UITheme.style_button(feedback_btn, Color("#3a2a46"), UITheme.COL_GOLD, 20, UITheme.COL_TEXT_LIGHT)
+		feedback_btn.pressed.connect(func() -> void:
+			feedback_requested.emit()
+		)
+		vb.add_child(feedback_btn)
+
 		var close_btn := Button.new()
 		close_btn.text = "Сохранить и закрыть"
 		close_btn.custom_minimum_size = Vector2(280, 62)
@@ -521,6 +536,121 @@ class SettingsModal extends ColorRect:
 			UITheme.style_button(_check_update_btn, Color("#2a3a46"), UITheme.COL_CYAN, 20, UITheme.COL_TEXT_LIGHT)
 
 
+
+
+class FeedbackModal extends ColorRect:
+	signal closed()
+
+	var _text: TextEdit
+	var _status: Label
+	var _send_btn: Button
+
+	func _ready() -> void:
+		color = Color(0.05, 0.03, 0.02, 0.86)
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		visible = false
+		_build()
+
+	func _build() -> void:
+		var margin := MarginContainer.new()
+		margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		margin.add_theme_constant_override("margin_left", 20)
+		margin.add_theme_constant_override("margin_right", 20)
+		margin.add_theme_constant_override("margin_top", 20)
+		margin.add_theme_constant_override("margin_bottom", 20)
+		add_child(margin)
+
+		var center := CenterContainer.new()
+		center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		margin.add_child(center)
+
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(620, 0)
+		card.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#2a1912"), UITheme.COL_BORDER_GOLD, 4, 14, 24, 20))
+		center.add_child(card)
+
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 12)
+		card.add_child(vb)
+
+		var hdr := Label.new()
+		hdr.text = "Обратная связь"
+		hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hdr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		hdr.add_theme_font_override("font", UITheme.get_font_bold())
+		UITheme.set_font_size(hdr, 30)
+		hdr.add_theme_color_override("font_color", UITheme.COL_GOLD)
+		vb.add_child(hdr)
+
+		var hint := Label.new()
+		hint.text = "Опишите баг, идею или пожелание. Пока это заглушка — сообщение никуда не отправляется."
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		hint.add_theme_font_override("font", UITheme.get_font_regular())
+		UITheme.set_font_size(hint, 17)
+		hint.add_theme_color_override("font_color", UITheme.COL_TEXT_MUTED)
+		vb.add_child(hint)
+
+		_text = TextEdit.new()
+		_text.custom_minimum_size = Vector2(0, 220)
+		_text.placeholder_text = "Например: после покупки руны не обновляется список..."
+		_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+		_text.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_text.add_theme_font_override("font", UITheme.get_font_regular())
+		UITheme.set_font_size(_text, 18)
+		vb.add_child(_text)
+
+		_status = Label.new()
+		_status.text = ""
+		_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_status.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_status.add_theme_font_override("font", UITheme.get_font_regular())
+		UITheme.set_font_size(_status, 16)
+		_status.add_theme_color_override("font_color", UITheme.COL_TEXT_MUTED)
+		vb.add_child(_status)
+
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 12)
+		vb.add_child(row)
+
+		_send_btn = Button.new()
+		_send_btn.text = "Отправить"
+		_send_btn.custom_minimum_size = Vector2(220, 58)
+		_send_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		UITheme.style_button(_send_btn, Color("#2a5a3a"), UITheme.COL_GOOD, 20, UITheme.COL_TEXT_LIGHT)
+		_send_btn.pressed.connect(_on_send)
+		row.add_child(_send_btn)
+
+		var close_btn := Button.new()
+		close_btn.text = "Закрыть"
+		close_btn.custom_minimum_size = Vector2(180, 58)
+		close_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		UITheme.style_button(close_btn, Color("#3b261e"), UITheme.COL_BORDER_DIM, 20, UITheme.COL_TEXT_LIGHT)
+		close_btn.pressed.connect(func() -> void:
+			visible = false
+			closed.emit()
+		)
+		row.add_child(close_btn)
+
+	func open_panel() -> void:
+		_status.text = ""
+		_status.add_theme_color_override("font_color", UITheme.COL_TEXT_MUTED)
+		visible = true
+
+	func _on_send() -> void:
+		var msg := _text.text.strip_edges()
+		if msg == "":
+			_status.text = "Напишите сообщение перед отправкой."
+			_status.add_theme_color_override("font_color", UITheme.COL_BAD)
+			return
+		# Stub: no network send yet.
+		_status.text = "Спасибо! Сообщение сохранено локально (отправка на сервер пока не подключена)."
+		_status.add_theme_color_override("font_color", UITheme.COL_GOOD)
+		_text.text = ""
 class KnowledgeBookModal extends ColorRect:
 	signal closed()
 	signal save_preset_requested()

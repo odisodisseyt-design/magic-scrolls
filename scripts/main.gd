@@ -123,6 +123,7 @@ var _sell_btn: Button
 var _main_menu: GameModals.MainMenuScreen
 var _pause_modal: GameModals.PauseModal
 var _settings_modal: GameModals.SettingsModal
+var _feedback_modal: GameModals.FeedbackModal
 var _knowledge_modal: GameModals.KnowledgeBookModal
 const UpdateManagerScript = preload("res://scripts/update_manager.gd")
 var _update_manager: Node
@@ -180,6 +181,8 @@ func _is_gameplay_input_blocked() -> bool:
 		return true
 	if _settings_modal != null and _settings_modal.visible:
 		return true
+	if _feedback_modal != null and _feedback_modal.visible:
+		return true
 	if _knowledge_modal != null and _knowledge_modal.visible:
 		return true
 	if _supply_shop_modal != null and _supply_shop_modal.visible:
@@ -205,6 +208,9 @@ func _handle_back_request() -> void:
 		return
 	if _confirm_modal != null and _confirm_modal.visible:
 		_confirm_modal.visible = false
+		return
+	if _feedback_modal != null and _feedback_modal.visible:
+		_feedback_modal.visible = false
 		return
 	if _supply_shop_modal != null and _supply_shop_modal.visible:
 		_supply_shop_modal.visible = false
@@ -403,7 +409,11 @@ func _build_ui() -> void:
 	)
 	_settings_modal.check_updates_requested.connect(_on_manual_update_check)
 	_settings_modal.install_update_requested.connect(_on_install_update_requested)
+	_settings_modal.feedback_requested.connect(_open_feedback)
 	_modal_layer.add_child(_settings_modal)
+
+	_feedback_modal = GameModals.FeedbackModal.new()
+	_modal_layer.add_child(_feedback_modal)
 
 	_confirm_modal = GameModals.ConfirmModal.new()
 	_modal_layer.add_child(_confirm_modal)
@@ -2065,6 +2075,10 @@ func _show_update_notice(text: String, url: String) -> void:
 func _open_settings() -> void:
 	audio.play_sfx("place")
 	_settings_modal.open_panel()
+
+func _open_feedback() -> void:
+	audio.play_sfx("paper")
+	_feedback_modal.open_panel()
 
 func _on_save_and_return_to_menu() -> void:
 	_save_current_game()
