@@ -918,12 +918,15 @@ static func evaluate_sale(customer: Dictionary, props: Dictionary) -> Dictionary
 	var pull: int = int(props.get("pull", 0))
 	var aroma: int = int(props.get("aroma", 0))
 	var illusion: int = int(props.get("illusion", 0))
+	var shield: int = int(props.get("shield", 0))
+	var bloom: int = int(props.get("bloom", 0))
 
 	var focused: bool = bool(props.get("focused", false))
 	var silent: bool = bool(props.get("silent", false))
 	var delayed: bool = bool(props.get("delayed", false))
 	var gentle: bool = bool(props.get("gentle", false))
 	var precise: bool = bool(props.get("precise", false))
+	var stabilized: bool = bool(props.get("stabilized", false))
 	var repeating: bool = bool(props.get("repeating", false))
 	var wide: bool = bool(props.get("wide", false))
 	var reflected: bool = bool(props.get("reflected", false))
@@ -942,7 +945,7 @@ static func evaluate_sale(customer: Dictionary, props: Dictionary) -> Dictionary
 	var blinding: bool = bool(props.get("blinding", false))
 	var power: int = int(props.get("power", 1))
 
-	var careful: bool = focused or precise or gentle or silent
+	var careful: bool = focused or precise or gentle or silent or stabilized
 	var auto_timing: bool = delayed or periodic or motion or repeating or touch
 
 	match sid:
@@ -996,9 +999,9 @@ static func evaluate_sale(customer: Dictionary, props: Dictionary) -> Dictionary
 		"ignat_ch2":
 			if heat >= 1 or destructive:
 				return _res("bad", "Шёлк под угрозой!", "Искры и жар чуть не спалили тюки с шёлком! Хозяин склада вычел ущерб из жалованья Игната.", 0, -0.5)
-			if (motion or touch or voice) and (sound >= 1 or wind >= 1 or electric >= 1 or illusion >= 1 or water >= 1):
+			if (motion or touch or voice) and (sound >= 1 or wind >= 1 or electric >= 1 or illusion >= 1 or water >= 1 or shield >= 1):
 				return _res("great", "Крысы бегут со склада!", "Едва серые хвосты показались у тюков, свиток мгновенно шуганул их без единой царапины на шёлке!", bonus_g, 0.4)
-			if sound >= 1 or wind >= 1 or illusion >= 1 or electric >= 1:
+			if sound >= 1 or wind >= 1 or illusion >= 1 or electric >= 1 or shield >= 1:
 				return _res("partial", "Сработало вручную", "Крысы разбежались, но Игнату пришлось запускать свиток самому каждый час.", base_g, 0.1)
 			return _res("bad", "Крысиный пир", "Хвостатые даже не заметили магии и прогрызли самую дорогую ленту.", 5, -0.5)
 
@@ -1110,27 +1113,27 @@ static func evaluate_sale(customer: Dictionary, props: Dictionary) -> Dictionary
 		"timofey_ch2":
 			if destructive or heat >= 1 or cold >= 2:
 				return _res("bad", "Грядки пострадали!", "Вместо полива по клумбам ударил жар или мороз — листья пожухли на глазах!", 0, -0.5)
-			if water >= 1 and (periodic or repeating or wide or gentle or delayed):
-				return _res("great", "Сад ожил!", "Над грядками прошёл ровный, ласковый дождик точно по расписанию — к вечеру зелень поднялась стеной!", bonus_g, 0.4)
-			if water >= 1:
+			if (water >= 1 or bloom >= 1) and (periodic or repeating or wide or gentle or delayed or (water >= 1 and bloom >= 1)):
+				return _res("great", "Сад ожил!", "Над грядками прошёл ровный, ласковый дождик и ростки потянулись к солнцу — к вечеру зелень поднялась стеной!", bonus_g, 0.4)
+			if water >= 1 or bloom >= 1:
 				return _res("partial", "Лужа на одной грядке", "Вода полила только один угол, но всё же спасла самую дорогую клубнику.", base_g, 0.1)
 			return _res("bad", "Земля сухая", "Ни капли влаги не упало — Тимофей вздохнул и снова взялся за лейку.", 5, -0.5)
 
 		"timofey_ch3":
 			if destructive or smoky or cold >= 1:
 				return _res("bad", "Рассада погибла!", "Дым или холод погубили нежные ростки в теплице! Тимофей в отчаянии.", 0, -0.5)
-			if heat >= 1 and (gentle or wide or thermal or periodic or repeating):
+			if (heat >= 1 or bloom >= 1 or shield >= 1) and (gentle or wide or thermal or periodic or repeating or stabilized):
 				return _res("great", "Тёплая теплица!", "Под стеклом всю ночь держалось мягкое, ровное тепло — рассада не только выжила, но и пошла в рост!", bonus_g, 0.4)
-			if heat >= 1:
+			if heat >= 1 or bloom >= 1 or shield >= 1:
 				return _res("partial", "Слегка подпекло край", "Большая часть рассады спасена, хотя ближние листья слегка подвяли.", base_g, 0.1)
 			return _res("bad", "Иней на стёклах", "Ночью ударил мороз, а в теплице так и не потеплело.", 5, -0.5)
 
 		"timofey_ch4":
 			if destructive or blinding or heat >= 1:
 				return _res("bad", "Слишком ярко!", "Ослепляющая вспышка заставила ночные лилии свернуть лепестки раньше времени!", 0, -0.5)
-			if light >= 1 and (moon or gentle or wide or motion) and not blinding:
+			if (light >= 1 or bloom >= 1) and (moon or gentle or wide or motion) and not blinding:
 				return _res("great", "Волшебная аллея!", "Дорожка озарилась серебристым лунным сиянием, а белые лилии засветились как звёзды — соседи ахнули!", bonus_g, 0.4)
-			if light >= 1 or illusion >= 1:
+			if light >= 1 or illusion >= 1 or bloom >= 1:
 				return _res("partial", "Скромная подсветка", "Дорожку было видно, хотя свет оказался чуть резковат для нежных цветов.", base_g, 0.1)
 			return _res("bad", "Темнота в саду", "Гости так и не разглядели лилий в темноте.", 5, -0.5)
 
@@ -1138,7 +1141,7 @@ static func evaluate_sale(customer: Dictionary, props: Dictionary) -> Dictionary
 		"vasilisa_ch1":
 			if destructive or loud or smoky or water >= 1:
 				return _res("bad", "Лепестки испорчены!", "От дыма, влаги или резкого хлопка редкая лунная трава мгновенно потеряла силу. Василиса в отчаянии!", 0, -0.5)
-			var del: bool = silent or gentle or precise or moon
+			var del: bool = silent or gentle or precise or moon or stabilized
 			if (heat >= 1 and del and (focused or precise or gentle or thermal or heat == 1)) or (wind >= 1 and del and (thermal or aroma >= 1 or heat >= 1)):
 				return _res("great", "Идеальная сушка!", "Ни дыминки, ни шороха — лунные лепестки высохли ровно и сохранили всё серебристое сияние! Василиса в восторге.", bonus_g, 0.4)
 			if heat >= 1 or (wind >= 1 and del):
@@ -1148,7 +1151,7 @@ static func evaluate_sale(customer: Dictionary, props: Dictionary) -> Dictionary
 		"vasilisa_ch2":
 			if destructive or heat >= 1:
 				return _res("bad", "Реторта лопнула!", "От жара или грубого удара стеклянная колба треснула, и сонный эликсир вытек на стол!", 0, -0.5)
-			if cold >= 1 and (gentle or precise or focused or moon):
+			if cold >= 1 and (gentle or precise or focused or moon or stabilized):
 				return _res("great", "Кристальный эликсир!", "Отвар остыл ровно до нужной прохлады, засветился мягким голубым светом и сохранил все целебные свойства!", bonus_g, 0.4)
 			if cold >= 1 or wind >= 1:
 				return _res("partial", "Немного мутновато", "Эликсир остыл, хотя сверху успела появиться тонкая корочка льда.", base_g, 0.1)
@@ -1157,9 +1160,9 @@ static func evaluate_sale(customer: Dictionary, props: Dictionary) -> Dictionary
 		"vasilisa_ch3":
 			if destructive or heat >= 1 or electric >= 2:
 				return _res("bad", "Бедный зверёк!", "Свиток сработал слишком грубо — напугал полквартала и чуть не спалил сушёные травы!", 0, -0.5)
-			if (motion or touch) and (illusion >= 1 or wind >= 1 or water >= 1) and not loud:
-				return _res("great", "Вежливое выдворение!", "Едва куница сунула нос в сушильню, её мягко обдал ветерок и призрачная тень совы — зверёк стремглав унёсся в лес!", bonus_g, 0.4)
-			if illusion >= 1 or wind >= 1 or water >= 1 or sound >= 1:
+			if (motion or touch or shield >= 1) and (illusion >= 1 or wind >= 1 or water >= 1 or shield >= 1) and not loud:
+				return _res("great", "Вежливое выдворение!", "Едва куница сунула нос в сушильню, её мягко обдал ветерок и защитный барьер — зверёк стремглав унёсся в лес!", bonus_g, 0.4)
+			if illusion >= 1 or wind >= 1 or water >= 1 or sound >= 1 or shield >= 1:
 				return _res("partial", "Куница ушла не сразу", "Зверёк испугался, но успел утащить один пучок мяты.", base_g, 0.1)
 			return _res("bad", "Мята пропала", "Утром Василиса нашла лишь пустые завязки и довольные следы лапок.", 5, -0.5)
 

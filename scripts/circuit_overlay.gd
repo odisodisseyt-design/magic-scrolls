@@ -412,34 +412,44 @@ func _draw() -> void:
 		if powered:
 			var edge_key := "%d,%d>%d,%d" % [from_pos.x, from_pos.y, to_pos.x, to_pos.y]
 			var surge_t: float = clampf(float(link_pulses.get(edge_key, 0.0)) / LINK_PULSE_DURATION, 0.0, 1.0)
-			var boost: float = (1.35 if sizzle_timer > 0.0 else 1.0) + surge_t * 0.45
+			var boost: float = (1.38 if sizzle_timer > 0.0 else 1.0) + surge_t * 0.48
 			var phase: float = float(from_pos.x + from_pos.y * 2) * 0.7
-			var wave: float = 0.5 + 0.5 * sin(time_acc * 5.6 + phase)
+			var wave: float = 0.5 + 0.5 * sin(time_acc * 6.0 + phase)
+			var link_tint: Color = lnk.get("color", UITheme.COL_CYAN)
 
-			# Outer warm + arcane stepped pixel aura
-			var outer_col: Color = UITheme.COL_CYAN.lerp(UITheme.COL_AMBER, 0.35 + surge_t * 0.45)
-			outer_col.a = minf((0.24 + 0.16 * wave + surge_t * 0.32) * boost, 0.78)
-			var outer_w: int = 12 if surge_t < 0.25 else 14
+			# Outer elemental + arcane stepped pixel aura
+			var outer_col: Color = link_tint.lerp(UITheme.COL_AMBER, 0.25 + surge_t * 0.45)
+			outer_col.a = minf((0.26 + 0.16 * wave + surge_t * 0.34) * boost, 0.82)
+			var outer_w: int = 12 if surge_t < 0.25 else 16
 			_draw_pixel_beam(p1, p2, outer_w, outer_col)
 
-			# Mid warm amber/gold glow band
-			var mid_col: Color = UITheme.COL_AMBER.lerp(UITheme.COL_GOLD, 0.5 + 0.5 * wave)
-			mid_col.a = minf(0.68 + 0.20 * wave + surge_t * 0.25, 0.96)
+			# Mid luminous elemental-gold glow band
+			var mid_col: Color = link_tint.lerp(UITheme.COL_GOLD, 0.48 + 0.32 * wave)
+			mid_col.a = minf(0.72 + 0.20 * wave + surge_t * 0.24, 0.98)
 			_draw_pixel_beam(p1, p2, 6, mid_col)
 
 			# Crisp inner mana core
-			var core_col: Color = UITheme.COL_GOLD.lerp(COL_SPARK_CREAM, 0.35 + surge_t * 0.65)
-			core_col.a = 0.95
+			var core_col: Color = UITheme.COL_GOLD.lerp(COL_SPARK_CREAM, 0.42 + surge_t * 0.58)
+			core_col.a = 0.96
 			_draw_pixel_beam(p1, p2, 2, core_col)
 
-			# Two animated traveling pixel mana beads flowing along the stream
-			for b_idx in range(2):
-				var frac: float = fmod(time_acc * 1.55 + float(b_idx) * 0.5, 1.0)
+			# Crisp glowing pixel anchor nodes at stream endpoints
+			var n1 := p1.floor()
+			var n2 := p2.floor()
+			var node_col := Color(link_tint.r, link_tint.g, link_tint.b, 0.75 + 0.20 * wave)
+			draw_rect(Rect2(n1.x - 3.0, n1.y - 3.0, 6.0, 6.0), node_col)
+			draw_rect(Rect2(n2.x - 3.0, n2.y - 3.0, 6.0, 6.0), node_col)
+			draw_rect(Rect2(n1.x - 1.0, n1.y - 1.0, 2.0, 2.0), COL_SPARK_CREAM)
+			draw_rect(Rect2(n2.x - 1.0, n2.y - 1.0, 2.0, 2.0), COL_SPARK_CREAM)
+
+			# Three animated traveling pixel mana beads flowing along the stream
+			for b_idx in range(3):
+				var frac: float = fmod(time_acc * 1.75 + float(b_idx) * 0.333, 1.0)
 				var bead: Vector2 = p1.lerp(p2, frac)
 				var bx: float = floor(bead.x)
 				var by: float = floor(bead.y)
-				var bead_halo: Color = UITheme.COL_CYAN if b_idx == 0 else UITheme.COL_AMBER
-				bead_halo.a = 0.72
+				var bead_halo: Color = link_tint if b_idx != 1 else UITheme.COL_AMBER
+				bead_halo.a = 0.78
 				draw_rect(Rect2(bx - 3.0, by - 3.0, 6.0, 6.0), bead_halo)
 				draw_rect(Rect2(bx - 1.0, by - 1.0, 2.0, 2.0), COL_SPARK_CREAM)
 
@@ -448,7 +458,7 @@ func _draw() -> void:
 				var rush_frac: float = clampf(1.0 - surge_t, 0.0, 1.0)
 				var rush_pos: Vector2 = p1.lerp(p2, rush_frac)
 				var rush_col := Color(COL_SPARK_CREAM.r, COL_SPARK_CREAM.g, COL_SPARK_CREAM.b, minf(1.0, surge_t * 1.6))
-				_draw_pixel_star(rush_pos, 4, 2, rush_col)
+				_draw_pixel_star(rush_pos, 5, 2, rush_col)
 		else:
 			_draw_pixel_beam(p1, p2, 2, Color("#6b4b32", 0.72))
 

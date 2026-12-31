@@ -264,6 +264,26 @@ func _enter_state(new_state: CatState) -> void:
 			_alert_lbl.text = "!"
 			_alert_lbl.add_theme_color_override("font_color", UITheme.COL_AMBER)
 
+func celebrate_great_sale() -> void:
+	if _storm_active:
+		_spawn_floating_cue("♥", Color("#ff9eb5"), 0.0)
+		return
+	if _react_tween != null and _react_tween.is_valid():
+		_react_tween.kill()
+	_enter_state(CatState.WATCH_SPARKS)
+	_particles.color = UITheme.COL_GOLD
+	_particles.amount = 14
+	_particles.restart()
+	_particles.emitting = true
+	_spawn_floating_cue("♥", Color("#ff9eb5"), -8.0)
+	_spawn_floating_cue("♪", UITheme.COL_GOLD, 12.0)
+	_react_tween = create_tween()
+	_react_tween.tween_property(_anim_pivot, "scale", Vector2(1.12, 0.88), 0.08).set_ease(Tween.EASE_OUT)
+	_react_tween.tween_property(_anim_pivot, "position:y", -10.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_react_tween.parallel().tween_property(_anim_pivot, "scale", Vector2(0.95, 1.10), 0.12)
+	_react_tween.tween_property(_anim_pivot, "position:y", 0.0, 0.14).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_react_tween.parallel().tween_property(_anim_pivot, "scale", Vector2.ONE, 0.14)
+
 func react_to_magic_sparks() -> void:
 	if _storm_active:
 		# Even under the stove, cat peeks out briefly then tucks back in

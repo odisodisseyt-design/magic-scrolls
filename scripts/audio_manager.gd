@@ -40,6 +40,7 @@ func _ready() -> void:
 		"herb_rustle": "res://assets/audio/sfx_herb_rustle.wav",
 		"breeze_window": "res://assets/audio/sfx_breeze_window.wav",
 		"hourglass_sand": "res://assets/audio/sfx_hourglass_sand.wav",
+		"thunder": "res://assets/audio/sfx_thunder.wav",
 	}
 	for k in sfx_map.keys():
 		var p := AudioStreamPlayer.new()
@@ -73,7 +74,8 @@ func apply_volumes() -> void:
 		if sfx_volume <= 0.01:
 			p.volume_db = -80.0
 		else:
-			p.volume_db = linear_to_db(sfx_volume) - 2.0
+			var trim_db: float = -6.0 if String(k) == "thunder" else -2.0
+			p.volume_db = linear_to_db(sfx_volume) + trim_db
 
 func set_music_volume(val: float) -> void:
 	music_volume = clampf(val, 0.0, 1.0)
@@ -98,7 +100,10 @@ func play_sfx(name: String) -> void:
 	if _sfx_players.has(name):
 		var p: AudioStreamPlayer = _sfx_players[name]
 		if p.stream != null:
-			p.pitch_scale = randf_range(0.95, 1.05)
+			if name == "thunder":
+				p.pitch_scale = randf_range(0.86, 1.04)
+			else:
+				p.pitch_scale = randf_range(0.95, 1.05)
 			p.play()
 
 func toggle_mute() -> bool:

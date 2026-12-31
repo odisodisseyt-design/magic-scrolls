@@ -74,6 +74,8 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 				"periodic": src_id == "time_crystal",
 				"motion_triggered": src_id == "motion_spark",
 				"thermal_source": src_id == "ember_core",
+				"sun_powered": src_id == "sun_shard",
+				"frost_powered": src_id == "frost_dew",
 				"power": 1,
 				"silent": false,
 				"delayed": false,
@@ -84,6 +86,8 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 				"reflected": false,
 				"precise": false,
 				"split_signal": false,
+				"stabilized": false,
+				"resonant": false,
 				"effect": "",
 			}
 			_dfs(grid, start_pos, init_pkt, [start_pos], powered_set, traversed_links, packets, paths)
@@ -94,6 +98,19 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 		var edge_key := "%d,%d>%d,%d" % [lnk["from"].x, lnk["from"].y, lnk["to"].x, lnk["to"].y]
 		if traversed_links.has(edge_key):
 			lnk["powered"] = true
+			var from_cell: Dictionary = _get_cell(grid, lnk["from"].x, lnk["from"].y)
+			var to_cell: Dictionary = _get_cell(grid, lnk["to"].x, lnk["to"].y)
+			var col_a: Color = UITheme.COL_CYAN
+			var col_b: Color = UITheme.COL_GOLD
+			if not from_cell.is_empty():
+				var rf: Dictionary = RuneData.get_rune_by_id(String(from_cell["id"]))
+				if not rf.is_empty():
+					col_a = rf["color"]
+			if not to_cell.is_empty():
+				var rt: Dictionary = RuneData.get_rune_by_id(String(to_cell["id"]))
+				if not rt.is_empty():
+					col_b = rt["color"]
+			lnk["color"] = col_a.lerp(col_b, 0.5)
 			links[i] = lnk
 
 	# 4. Aggregate semantic properties
@@ -111,6 +128,8 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 		"pull": 0,
 		"aroma": 0,
 		"illusion": 0,
+		"shield": 0,
+		"bloom": 0,
 		"power": 0,
 		"focused": false,
 		"silent": false,
@@ -121,6 +140,8 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 		"reflected": false,
 		"precise": false,
 		"split_signal": false,
+		"stabilized": false,
+		"resonant": false,
 		"touch_triggered": false,
 		"storm_charged": false,
 		"moon_powered": false,
@@ -128,10 +149,14 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 		"periodic": false,
 		"motion_triggered": false,
 		"thermal_source": false,
+		"sun_powered": false,
+		"frost_powered": false,
 		"loud": false,
 		"destructive": false,
 		"smoky": false,
 		"blinding": false,
+		"synergy_count": 0,
+		"synergies": [],
 	}
 
 	var tags: Array[Dictionary] = []
@@ -149,6 +174,8 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 		var is_reflected: bool = bool(pkt["reflected"])
 		var is_precise: bool = bool(pkt["precise"])
 		var is_split: bool = bool(pkt["split_signal"])
+		var is_stabilized: bool = bool(pkt["stabilized"])
+		var is_resonant: bool = bool(pkt["resonant"])
 		var is_touch: bool = bool(pkt["touch_triggered"])
 		var is_storm: bool = bool(pkt["storm_charged"])
 		var is_moon: bool = bool(pkt["moon_powered"])
@@ -156,14 +183,20 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 		var is_periodic: bool = bool(pkt["periodic"])
 		var is_motion: bool = bool(pkt["motion_triggered"])
 		var is_thermal: bool = bool(pkt["thermal_source"])
+		var is_sun: bool = bool(pkt["sun_powered"])
+		var is_frost: bool = bool(pkt["frost_powered"])
 
 		# Source synergies
 		if is_storm and (eff == "water" or eff == "lightning"):
 			pwr = mini(pwr + 1, 3)
 		if is_thermal and eff == "fire":
 			pwr = mini(pwr + 1, 3)
+		if is_sun and (eff == "light" or eff == "fire" or eff == "bloom"):
+			pwr = mini(pwr + 1, 3)
+		if is_frost and (eff == "ice" or eff == "water" or eff == "shield"):
+			pwr = mini(pwr + 1, 3)
 
-		var safe_control: bool = is_gentle or is_precise
+		var safe_control: bool = is_gentle or is_precise or is_stabilized
 
 		props["power"] = maxi(int(props["power"]), pwr)
 		if is_focused:
@@ -184,6 +217,10 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 			props["precise"] = true
 		if is_split:
 			props["split_signal"] = true
+		if is_stabilized:
+			props["stabilized"] = true
+		if is_resonant:
+			props["resonant"] = true
 		if is_touch:
 			props["touch_triggered"] = true
 		if is_storm:
@@ -198,6 +235,10 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 			props["motion_triggered"] = true
 		if is_thermal:
 			props["thermal_source"] = true
+		if is_sun:
+			props["sun_powered"] = true
+		if is_frost:
+			props["frost_powered"] = true
 
 		match eff:
 			"fire":
@@ -508,6 +549,141 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 					col = Color("#c478ff")
 				_add_tag(tags, seen_tag_texts, label, col, "effect")
 
+			"shield":
+				props["shield"] = maxi(int(props["shield"]), pwr)
+				var label := "Защитный барьер"
+				var col := Color("#66e6c4")
+				if is_wide:
+					label = "Широкий купол"
+					col = Color("#5ce8d4")
+				elif is_reflected:
+					label = "Зеркальный щит"
+					col = Color("#7cf2e0")
+				elif is_frost:
+					label = "Ледяной оберег"
+					col = Color("#8ee6ff")
+				elif is_silent or is_gentle:
+					label = "Незаметный покров"
+					col = Color("#88e8c8")
+				elif pwr >= 2:
+					label = "Крепкий купол"
+					col = Color("#4de8b8")
+				_add_tag(tags, seen_tag_texts, label, col, "effect")
+
+			"bloom":
+				props["bloom"] = maxi(int(props["bloom"]), pwr)
+				var label := "Пробуждение ростков"
+				var col := Color("#7ae868")
+				if is_sun:
+					label = "Солнечный всход"
+					col = Color("#b8f566")
+				elif is_wide:
+					label = "Цветущая поляна"
+					col = Color("#6be878")
+				elif is_periodic or is_repeating:
+					label = "Непрерывный рост"
+					col = Color("#84f080")
+				elif is_gentle or is_moon:
+					label = "Бережное цветение"
+					col = Color("#9ef0a4")
+				elif pwr >= 2:
+					label = "Бурное цветение"
+					col = Color("#5ce860")
+				_add_tag(tags, seen_tag_texts, label, col, "effect")
+
+	# Frost Dew suppresses smoke; Stabilize suppresses destructive/smoky/blinding
+	if bool(props["frost_powered"]):
+		props["smoky"] = false
+	if bool(props["stabilized"]):
+		props["destructive"] = false
+		props["smoky"] = false
+		props["blinding"] = false
+
+	# 5. Cross-effect Elemental Synergies (rewarding creative multi-rune paths!)
+	var syn_list: Array[String] = []
+	var h_val: int = int(props["heat"])
+	var w_val: int = int(props["water"])
+	var l_val: int = int(props["light"])
+	var s_val: int = int(props["sound"])
+	var e_val: int = int(props["electric"])
+	var c_val: int = int(props["cold"])
+	var wi_val: int = int(props["wind"])
+	var k_val: int = int(props["kinetic"])
+	var pu_val: int = int(props["pull"])
+	var a_val: int = int(props["aroma"])
+	var il_val: int = int(props["illusion"])
+	var sh_val: int = int(props["shield"])
+	var bl_val: int = int(props["bloom"])
+
+	if h_val >= 1 and w_val >= 1:
+		syn_list.append("Целебный пар")
+		props["smoky"] = false
+		_add_tag(tags, seen_tag_texts, "✦ Целебный пар", Color("#9ee8ff"), "synergy")
+	if h_val >= 1 and wi_val >= 1:
+		if bool(props["gentle"]) or bool(props["stabilized"]) or bool(props["silent"]):
+			syn_list.append("Тёплый суховей")
+			props["smoky"] = false
+			_add_tag(tags, seen_tag_texts, "✦ Тёплый суховей", Color("#f7c873"), "synergy")
+		else:
+			syn_list.append("Кузнечный жар")
+			props["heat"] = mini(h_val + 1, 3)
+			_add_tag(tags, seen_tag_texts, "✦ Кузнечный жар", Color("#ff884d"), "synergy")
+	if h_val >= 1 and a_val >= 1:
+		syn_list.append("Благовонный дымок")
+		props["smoky"] = false
+		_add_tag(tags, seen_tag_texts, "✦ Благовонный дымок", Color("#f0a8cc"), "synergy")
+	if w_val >= 1 and c_val >= 1:
+		syn_list.append("Кристальный иней")
+		props["cold"] = mini(c_val + 1, 3)
+		_add_tag(tags, seen_tag_texts, "✦ Кристальный иней", Color("#8ee6ff"), "synergy")
+	if w_val >= 1 and e_val >= 1:
+		syn_list.append("Грозовой шквал")
+		props["electric"] = mini(e_val + 1, 3)
+		_add_tag(tags, seen_tag_texts, "✦ Грозовой шквал", Color("#66e8ff"), "synergy")
+	if w_val >= 1 and bl_val >= 1:
+		syn_list.append("Живой родник")
+		props["bloom"] = mini(bl_val + 1, 3)
+		_add_tag(tags, seen_tag_texts, "✦ Живой родник", Color("#78f296"), "synergy")
+	if l_val >= 1 and il_val >= 1:
+		syn_list.append("Световой мираж")
+		props["blinding"] = false
+		_add_tag(tags, seen_tag_texts, "✦ Световой мираж", Color("#c8a8ff"), "synergy")
+	if l_val >= 1 and bl_val >= 1:
+		syn_list.append("Солнечный цвет")
+		props["bloom"] = mini(int(props["bloom"]) + 1, 3)
+		_add_tag(tags, seen_tag_texts, "✦ Солнечный цвет", Color("#d8f576"), "synergy")
+	if wi_val >= 1 and a_val >= 1:
+		syn_list.append("Шлейф благоухания")
+		props["wide"] = true
+		_add_tag(tags, seen_tag_texts, "✦ Шлейф благоухания", Color("#f2b0d8"), "synergy")
+	if wi_val >= 1 and s_val >= 1:
+		syn_list.append("Поющий ветер")
+		_add_tag(tags, seen_tag_texts, "✦ Поющий ветер", Color("#a8f2e0"), "synergy")
+	if c_val >= 1 and wi_val >= 1:
+		syn_list.append("Студёный бриз")
+		_add_tag(tags, seen_tag_texts, "✦ Студёный бриз", Color("#9eeeff"), "synergy")
+	if pu_val >= 1 and k_val >= 1:
+		syn_list.append("Вихрь равновесия")
+		props["precise"] = true
+		_add_tag(tags, seen_tag_texts, "✦ Вихрь равновесия", Color("#c898ff"), "synergy")
+	if sh_val >= 1 and l_val >= 1:
+		syn_list.append("Светлый оберег")
+		props["blinding"] = false
+		_add_tag(tags, seen_tag_texts, "✦ Светлый оберег", Color("#9ef5d8"), "synergy")
+	if sh_val >= 1 and (w_val >= 1 or c_val >= 1):
+		syn_list.append("Штормовой купол")
+		_add_tag(tags, seen_tag_texts, "✦ Штормовой купол", Color("#7ce8e0"), "synergy")
+
+	if bool(props["resonant"]) and not syn_list.is_empty():
+		props["destructive"] = false
+		props["smoky"] = false
+		props["blinding"] = false
+		syn_list.append("Гармония стихий")
+		_add_tag(tags, seen_tag_texts, "★ Гармония стихий", Color("#f7d060"), "synergy")
+
+	props["synergy_count"] = syn_list.size()
+	props["synergies"] = syn_list
+
 	# Add contextual trigger/modifier/warning tags
 	if bool(props["has_effect"]):
 		if is_stormy and (int(props["water"]) >= 1 or int(props["electric"]) >= 1 or bool(props["storm_charged"])):
@@ -520,12 +696,20 @@ static func evaluate(grid: Array, is_stormy: bool = false) -> Dictionary:
 			_add_tag(tags, seen_tag_texts, "На движение", Color("#66e0ff"), "trigger")
 		if bool(props["periodic"]):
 			_add_tag(tags, seen_tag_texts, "Циклично", Color("#63e6e2"), "trigger")
+		if bool(props["sun_powered"]):
+			_add_tag(tags, seen_tag_texts, "Сила солнца", Color("#ffd15c"), "trigger")
+		if bool(props["frost_powered"]):
+			_add_tag(tags, seen_tag_texts, "Дыхание стужи", Color("#7ce8ff"), "trigger")
 		if bool(props["delayed"]):
 			_add_tag(tags, seen_tag_texts, "Задержка 5 сек.", Color("#e8c86a"), "modifier")
 		if bool(props["repeating"]):
 			_add_tag(tags, seen_tag_texts, "Повтор импульса", Color("#f5b642"), "modifier")
 		if bool(props["split_signal"]):
 			_add_tag(tags, seen_tag_texts, "Двойной поток", Color("#ffdf5e"), "modifier")
+		if bool(props["stabilized"]):
+			_add_tag(tags, seen_tag_texts, "Уравновешено", Color("#78e8a8"), "modifier")
+		if bool(props["resonant"]):
+			_add_tag(tags, seen_tag_texts, "Резонанс", Color("#d896ff"), "modifier")
 		if bool(props["destructive"]):
 			_add_tag(tags, seen_tag_texts, "Опасно!", Color("#ff5959"), "warning")
 		if bool(props["smoky"]):
@@ -619,6 +803,10 @@ static func _dfs(
 					next_pkt["precise"] = true
 				"split":
 					next_pkt["split_signal"] = true
+				"stabilize":
+					next_pkt["stabilized"] = true
+				"resonance":
+					next_pkt["resonant"] = true
 			_dfs(grid, npos, next_pkt, next_path, powered_set, traversed_links, packets, paths)
 		elif ncat == RuneData.CAT_EFFECT:
 			next_pkt["effect"] = nid

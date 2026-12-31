@@ -275,25 +275,36 @@ func play_sell_scroll(
 	_hand_node.scale = Vector2(1.05, 1.05)
 
 	_active_tween = create_tween()
-	# 1. Poise wax stamp above parchment
-	_active_tween.tween_property(_hand_node, "position", stamp_spot + Vector2(-46, -54), 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# 1. Poise wax stamp above parchment with crisp anticipation
+	_active_tween.tween_property(_hand_node, "position", stamp_spot + Vector2(-46, -62), 0.17).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_active_tween.parallel().tween_property(_hand_node, "rotation", -0.06, 0.17)
 	# 2. Press smoking red wax stamp firmly downward
-	_active_tween.tween_property(_hand_node, "position", stamp_spot + Vector2(-46, -10), 0.09).set_ease(Tween.EASE_IN)
+	_active_tween.tween_property(_hand_node, "position", stamp_spot + Vector2(-46, -8), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_active_tween.parallel().tween_property(_hand_node, "scale", Vector2(1.12, 0.96), 0.07)
 	_active_tween.tween_callback(func() -> void:
 		_wax_seal_stamp.position = stamp_spot - _wax_seal_stamp.size * 0.5
-		_wax_seal_stamp.scale = Vector2(1.3, 1.3)
+		_wax_seal_stamp.scale = Vector2(1.42, 1.42)
+		_wax_seal_stamp.rotation = -0.14
 		_wax_seal_stamp.visible = true
 		var seal_tw := create_tween()
-		seal_tw.tween_property(_wax_seal_stamp, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		seal_tw.parallel().tween_property(_wax_seal_stamp, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		seal_tw.parallel().tween_property(_wax_seal_stamp, "rotation", 0.0, 0.16).set_ease(Tween.EASE_OUT)
 		_smoke_particles.position = stamp_spot
+		_smoke_particles.amount = 24
 		_smoke_particles.restart()
 		_smoke_particles.emitting = true
+		_spark_particles.position = stamp_spot
+		_spark_particles.color = UITheme.COL_GOLD if grade != "bad" else Color("#ff7052")
+		_spark_particles.one_shot = true
+		_spark_particles.restart()
+		_spark_particles.emitting = true
 		if on_stamp_impact.is_valid():
 			on_stamp_impact.call()
 	)
-	_active_tween.tween_interval(0.14)
+	_active_tween.tween_property(_hand_node, "scale", Vector2(1.05, 1.05), 0.09)
+	_active_tween.tween_interval(0.10)
 	# 3. Lift stamp hand away
-	_active_tween.tween_property(_hand_node, "position", rest_pos, 0.22).set_ease(Tween.EASE_IN)
+	_active_tween.tween_property(_hand_node, "position", rest_pos, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_active_tween.tween_callback(func() -> void:
 		_hand_node.visible = false
 		_wax_seal_stamp.visible = false

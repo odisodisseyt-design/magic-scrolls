@@ -261,6 +261,15 @@ func _play_character_habit() -> void:
 			# Gentle counter tap / cloak adjust bob
 			_anim_player.play("idle_fidget")
 
+func play_curious_nod() -> void:
+	if _is_busy:
+		return
+	var tw := create_tween()
+	tw.tween_property(_body_holder, "scale", Vector2(1.04, 0.96), 0.09).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_body_holder, "rotation", 0.04, 0.09)
+	tw.tween_property(_body_holder, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_body_holder, "rotation", 0.0, 0.14)
+
 func play_entrance(customer: Dictionary, shop_width: float, on_arrived: Callable = Callable()) -> void:
 	set_customer(customer)
 	if _move_tween != null and _move_tween.is_valid():
@@ -269,22 +278,31 @@ func play_entrance(customer: Dictionary, shop_width: float, on_arrived: Callable
 
 	var start_dx: float = maxf(shop_width - 210.0, 400.0)
 	_body_holder.position = Vector2(start_dx, 0.0)
-	_body_holder.scale = Vector2(0.84, 0.84)
-	modulate = Color(0.85, 0.85, 0.92, 0.0)
+	_body_holder.scale = Vector2(0.82, 0.86)
+	_body_holder.rotation = -0.04
+	modulate = Color(0.82, 0.84, 0.92, 0.0)
 
 	_move_tween = create_tween()
-	_move_tween.parallel().tween_property(self, "modulate", Color(1, 1, 1, 1), 0.28)
-	_move_tween.parallel().tween_property(_body_holder, "position:x", 0.0, 0.72).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_move_tween.parallel().tween_property(_body_holder, "scale", Vector2.ONE, 0.72)
+	_move_tween.parallel().tween_property(self, "modulate", Color(1, 1, 1, 1), 0.24)
+	_move_tween.parallel().tween_property(_body_holder, "position:x", -6.0, 0.56).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_move_tween.parallel().tween_property(_body_holder, "scale", Vector2(1.03, 0.97), 0.56).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_move_tween.parallel().tween_property(_body_holder, "rotation", 0.02, 0.56)
+	# Snappy settle onto counter spot
+	_move_tween.tween_property(_body_holder, "position:x", 0.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_move_tween.parallel().tween_property(_body_holder, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_move_tween.parallel().tween_property(_body_holder, "rotation", 0.0, 0.14)
 
-	# Stepped pixel walk bob during walk-in
+	# Crisp stepped pixel walk bob during walk-in
 	var bob_tw := create_tween()
 	for i in range(4):
-		bob_tw.tween_property(_body_holder, "position:y", -10.0, 0.09).set_ease(Tween.EASE_OUT)
-		bob_tw.tween_property(_body_holder, "position:y", 0.0, 0.09).set_ease(Tween.EASE_IN)
+		bob_tw.tween_property(_body_holder, "position:y", -11.0, 0.07).set_ease(Tween.EASE_OUT)
+		bob_tw.tween_property(_body_holder, "position:y", 1.0, 0.07).set_ease(Tween.EASE_IN)
+	bob_tw.tween_property(_body_holder, "position:y", 0.0, 0.08).set_ease(Tween.EASE_OUT)
 
 	_move_tween.tween_callback(func() -> void:
 		_body_holder.position = Vector2.ZERO
+		_body_holder.scale = Vector2.ONE
+		_body_holder.rotation = 0.0
 		_is_busy = false
 		if on_arrived.is_valid():
 			on_arrived.call()

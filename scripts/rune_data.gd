@@ -129,8 +129,30 @@ static func get_all_runes() -> Array[Dictionary]:
 			"index": 1,
 			"color": Color("#ff7838"),
 		},
+		{
+			"id": "sun_shard",
+			"name": "Осколок солнца",
+			"short": "Солнце",
+			"category": CAT_SOURCE,
+			"desc": "Дневная сила: усиливает Свет, Огонь и Рост, прогоняет сырость.",
+			"sheet": "res://assets/sprites/runes_sources_ext3_2x1.png",
+			"cols": 2,
+			"index": 0,
+			"color": Color("#ffd15c"),
+		},
+		{
+			"id": "frost_dew",
+			"name": "Роса стужи",
+			"short": "Стужа",
+			"category": CAT_SOURCE,
+			"desc": "Прохладный источник: усиливает Лёд и Воду, гасит дым и остужает жар.",
+			"sheet": "res://assets/sprites/runes_sources_ext3_2x1.png",
+			"cols": 2,
+			"index": 1,
+			"color": Color("#7ce8ff"),
+		},
 
-		# ==================== MODIFIERS (10) ====================
+		# ==================== MODIFIERS (12) ====================
 		{
 			"id": "amplify",
 			"name": "Усиление",
@@ -241,8 +263,30 @@ static func get_all_runes() -> Array[Dictionary]:
 			"index": 1,
 			"color": Color("#ffdf5e"),
 		},
+		{
+			"id": "stabilize",
+			"name": "Равновесие",
+			"short": "Баланс",
+			"category": CAT_MODIFIER,
+			"desc": "Укрощает дикую силу: снимает опасность, дым и ослепление, сохраняя мощь.",
+			"sheet": "res://assets/sprites/runes_modifiers_ext3_2x1.png",
+			"cols": 2,
+			"index": 0,
+			"color": Color("#78e8a8"),
+		},
+		{
+			"id": "resonance",
+			"name": "Резонанс",
+			"short": "Резонанс",
+			"category": CAT_MODIFIER,
+			"desc": "Усиливает связки стихий и гармонизирует многорунные контуры.",
+			"sheet": "res://assets/sprites/runes_modifiers_ext3_2x1.png",
+			"cols": 2,
+			"index": 1,
+			"color": Color("#d896ff"),
+		},
 
-		# ==================== EFFECTS (11) ====================
+		# ==================== EFFECTS (13) ====================
 		{
 			"id": "fire",
 			"name": "Огонь",
@@ -363,6 +407,28 @@ static func get_all_runes() -> Array[Dictionary]:
 			"cols": 3,
 			"index": 2,
 			"color": Color("#a88cff"),
+		},
+		{
+			"id": "shield",
+			"name": "Барьер",
+			"short": "Барьер",
+			"category": CAT_EFFECT,
+			"desc": "Создаёт защитный купол от влаги, ветра, искр и незваных гостей.",
+			"sheet": "res://assets/sprites/runes_effects_ext3_2x1.png",
+			"cols": 2,
+			"index": 0,
+			"color": Color("#66e6c4"),
+		},
+		{
+			"id": "bloom",
+			"name": "Рост",
+			"short": "Рост",
+			"category": CAT_EFFECT,
+			"desc": "Пробуждает ростки, оживляет травы и возвращает свежесть цветам.",
+			"sheet": "res://assets/sprites/runes_effects_ext3_2x1.png",
+			"cols": 2,
+			"index": 1,
+			"color": Color("#7ae868"),
 		},
 	]
 	_rune_map.clear()

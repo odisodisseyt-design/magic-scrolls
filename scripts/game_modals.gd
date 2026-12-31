@@ -37,19 +37,20 @@ class MainMenuScreen extends Control:
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(bg)
 
+		# Living exterior window view + floating dust motes + hearth glow + steam
+		_atmo = ShopAtmosphere.new()
+		_atmo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_atmo.show_window_tint = true
+		_atmo.set_time_of_day(ShopAtmosphere.TIME_EVENING, true)
+		_atmo.set_weather(ShopAtmosphere.WEATHER_CLEAR, true)
+		add_child(_atmo)
+
 		# Subtle warm darkening vignette for legible buttons
 		var tint := ColorRect.new()
-		tint.color = Color(0.08, 0.04, 0.02, 0.34)
+		tint.color = Color(0.08, 0.04, 0.02, 0.30)
 		tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(tint)
-
-		# Floating dust motes + hearth glow + steam
-		_atmo = ShopAtmosphere.new()
-		_atmo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_atmo.show_window_tint = false
-		_atmo.set_weather(ShopAtmosphere.WEATHER_CLEAR)
-		add_child(_atmo)
 
 		# Flickering wall sconce candlelights
 		for sp in [Vector2(0.10, 0.36), Vector2(0.38, 0.40), Vector2(0.64, 0.40)]:

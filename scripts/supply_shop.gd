@@ -76,6 +76,26 @@ static func get_workshop_items() -> Array[Dictionary]:
 			"index": 1,
 			"prereq": "",
 		},
+		{
+			"id": "rune_compass",
+			"name": "Латунный рунный циркуль",
+			"price": 190,
+			"desc": "Увеличивает награду за творческие многорунные связки (+8 зол. за каждую синергию стихий).",
+			"sheet": "res://assets/sprites/supply_extras_4x1.png",
+			"cols": 4,
+			"index": 0,
+			"prereq": "",
+		},
+		{
+			"id": "silver_ink",
+			"name": "Серебряные чернила",
+			"price": 240,
+			"desc": "Делает линии рун безупречно чистыми: +12% к репутации и +6 зол. за каждый удачный свиток.",
+			"sheet": "res://assets/sprites/supply_extras_4x1.png",
+			"cols": 4,
+			"index": 1,
+			"prereq": "",
+		},
 	]
 
 static func get_tier_tracks() -> Array[Dictionary]:
@@ -184,6 +204,33 @@ static func get_decor_items() -> Array[Dictionary]:
 			"cols": 4,
 			"index": 0,
 		},
+		{
+			"id": "decor_windchime",
+			"name": "Хрустальная музыка ветра",
+			"price": 125,
+			"desc": "Подвеска у окна — мелодично звенит на сквозняке и приносит +4 зол. в дождливые и грозовые дни.",
+			"sheet": "res://assets/sprites/supply_extras_4x1.png",
+			"cols": 4,
+			"index": 2,
+		},
+		{
+			"id": "decor_terrarium",
+			"name": "Светящийся флорариум",
+			"price": 165,
+			"desc": "Стеклянный купол с лунным мхом на прилавке — мягко светится и приносит +4 зол. за удачный свиток.",
+			"sheet": "res://assets/sprites/supply_extras_4x1.png",
+			"cols": 4,
+			"index": 3,
+		},
+		{
+			"id": "decor_cat_toy",
+			"name": "Клубок с колокольчиком",
+			"price": 135,
+			"desc": "Любимая игрушка рыжего соседа: +10% к чаевым за отличные свитки и больше мурлыканья!",
+			"sheet": "res://assets/sprites/shop_decor_cat_3x1.png",
+			"cols": 3,
+			"index": 1,
+		},
 	]
 
 static func get_theme_items() -> Array[Dictionary]:
@@ -270,6 +317,10 @@ class ShopDecorLayer extends Control:
 	var _banner_r: PanelContainer
 	var _rug_rect: TextureRect
 	var _map_btn: Button
+	var _windchime_btn: TextureButton
+	var _terrarium_btn: TextureButton
+	var _terrarium_glow: CandleLight
+	var _cat_toy_btn: TextureButton
 
 	# Tiered tracks visuals
 	var _cat_bed_rect: TextureRect
@@ -324,6 +375,8 @@ class ShopDecorLayer extends Control:
 				strip.pivot_offset = Vector2(strip.size.x * 0.5, 4.0)
 		if _herbs_btn != null:
 			_herbs_btn.pivot_offset = Vector2(_herbs_btn.size.x * 0.5, 4.0)
+		if _windchime_btn != null:
+			_windchime_btn.pivot_offset = Vector2(_windchime_btn.size.x * 0.5, 4.0)
 		if _lantern_btn != null:
 			_lantern_btn.pivot_offset = Vector2(_lantern_btn.size.x * 0.5, 4.0)
 		if _shelves_btn != null:
@@ -338,9 +391,12 @@ class ShopDecorLayer extends Control:
 
 		var gust_wave: float = sin(_time * 7.5) * _gust_strength * 0.14
 
-		# Continuous gentle sway for hanging herbs
+		# Continuous gentle sway for hanging herbs & crystal windchime
 		if _herbs_btn != null and _herbs_btn.visible:
 			_herbs_btn.rotation = sin(_time * 1.6) * 0.05 + gust_wave * 0.6
+		if _windchime_btn != null and _windchime_btn.visible:
+			var storm_mult: float = 1.65 if _is_stormy else 1.0
+			_windchime_btn.rotation = sin(_time * 2.1 + 0.7) * 0.06 * storm_mult + gust_wave * 1.15
 
 		# Continuous flowing sway for linen curtains (reacts strongly to breeze / door openings)
 		if _curtain_l != null and _curtain_l.visible:
@@ -772,6 +828,33 @@ class ShopDecorLayer extends Control:
 		)
 		_counter_host.add_child(_astrolabe_btn)
 
+		# Glowing Moon-Moss Terrarium (standalone decor sitting neatly on left-mid counter)
+		_terrarium_glow = CandleLight.new()
+		_terrarium_glow.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		_terrarium_glow.offset_left = 104
+		_terrarium_glow.offset_right = 196
+		_terrarium_glow.offset_top = -112
+		_terrarium_glow.offset_bottom = -12
+		_terrarium_glow.glow_radius = 44.0
+		_terrarium_glow.glow_color = Color(0.42, 0.96, 0.78, 0.30)
+		_terrarium_glow.visible = false
+		_counter_host.add_child(_terrarium_glow)
+
+		_terrarium_btn = _make_interactive_prop(
+			_counter_host,
+			"res://assets/sprites/supply_extras_4x1.png", 4, 3,
+			Control.PRESET_BOTTOM_LEFT, 120, -86, 180, -18,
+			"glass_clink", "wobble", Color("#7cf2d0"), _terrarium_glow
+		)
+
+		# Cat Yarn Toy with Bell (sitting next to the cat bed on the counter)
+		_cat_toy_btn = _make_interactive_prop(
+			_counter_host,
+			"res://assets/sprites/shop_decor_cat_3x1.png", 3, 1,
+			Control.PRESET_BOTTOM_RIGHT, -196, -64, -148, -16,
+			"bell", "wobble", UITheme.COL_GOLD
+		)
+
 		# =====================================================================
 		# OVER-CAT LAYER (_over_cat_host): Canopy draped above the cat bed
 		# =====================================================================
@@ -1015,6 +1098,15 @@ class ShopDecorLayer extends Control:
 		_banner_r.visible = show_banners
 		_rug_rect.visible = bool(purchased.get("decor_rug", false)) or bool(purchased.get("interior_hearth_rug", false))
 		_map_btn.visible = bool(purchased.get("decor_map", false))
+		if _windchime_btn != null:
+			_windchime_btn.visible = bool(purchased.get("decor_windchime", false))
+		var show_terr: bool = bool(purchased.get("decor_terrarium", false))
+		if _terrarium_btn != null:
+			_terrarium_btn.visible = show_terr
+		if _terrarium_glow != null:
+			_terrarium_glow.visible = show_terr
+		if _cat_toy_btn != null:
+			_cat_toy_btn.visible = bool(purchased.get("decor_cat_toy", false))
 
 		# Switchable interior themes (using cleanly cropped single-sprite regions)
 		if active_theme == "theme_observatory":

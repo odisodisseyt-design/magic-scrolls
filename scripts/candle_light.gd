@@ -69,3 +69,8 @@ func _draw() -> void:
 		ccol.a = clampf(core_color.a * pow(1.0 - cfrac, 1.5) * 0.36 * flicker * flare_alpha, 0.0, 0.72)
 		draw_circle(c, core_r * cfrac, ccol)
 
+	# Crisp pixel-art flame sparkle glint at center
+	var px_c := c.floor()
+	var glint_a: float = clampf(0.28 * flicker * flare_alpha, 0.0, 0.65)
+	draw_rect(Rect2(px_c.x - 2.0, px_c.y - 2.0, 4.0, 4.0), Color(1.0, 0.97, 0.82, glint_a))
+

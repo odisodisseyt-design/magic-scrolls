@@ -49,6 +49,7 @@ var story_milestones: Dictionary = {}
 var story_choices: Dictionary = {}
 var cat_affinity: int = 0
 var town_affinity: int = 0
+var tutorial_completed: bool = true
 var _cat_petted_today: bool = false
 var _pending_morning_letters: Array[Dictionary] = []
 
@@ -74,6 +75,7 @@ var _menu_layer: CanvasLayer
 var _modal_layer: CanvasLayer
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
+var _tutorial_overlay: TutorialOverlay
 
 # Gameplay UI references
 var _rep_lbl: Label
@@ -105,6 +107,7 @@ var _slot_nodes: Array = []
 var _circuit_overlay: CircuitOverlay
 var _hands_anim: PlayerHandsAnimator
 var _selected_info_lbl: Label
+var _tags_panel: PanelContainer
 var _tags_flow: HFlowContainer
 var _test_toast_panel: PanelContainer
 var _test_toast_lbl: Label
@@ -339,6 +342,19 @@ func _build_ui() -> void:
 		nav_bar.custom_minimum_size = Vector2(0, safe_bottom)
 		nav_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		main_col.add_child(nav_bar)
+
+	# Interactive onboarding tutorial overlay (only shown on "Новая игра")
+	_tutorial_overlay = TutorialOverlay.new()
+	_tutorial_overlay.tutorial_finished.connect(func() -> void:
+		tutorial_completed = true
+		_save_current_game()
+	)
+	_tutorial_overlay.tutorial_skipped.connect(func() -> void:
+		tutorial_completed = true
+		audio.play_sfx("paper")
+		_save_current_game()
+	)
+	_gameplay_layer.add_child(_tutorial_overlay)
 
 	# 2. MAIN MENU LAYER (Full-screen animated shop interior without crafting UI)
 	_menu_layer = CanvasLayer.new()
@@ -583,6 +599,7 @@ func _build_upper_shop(parent: Control) -> void:
 	_shop_atmo = ShopAtmosphere.new()
 	_shop_atmo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_shop_atmo.weather_changed.connect(_on_weather_changed)
+	_shop_atmo.lightning_flashed.connect(_on_lightning_flashed)
 	_shop_panel.add_child(_shop_atmo)
 
 	# Animated shop door, swinging brass door bell, and left cozy hearth nook
@@ -1247,6 +1264,7 @@ func _build_middle_workspace(parent: Control) -> void:
 	wb_vb.add_child(bottom_wb_hb)
 
 	var tags_panel := PanelContainer.new()
+	_tags_panel = tags_panel
 	tags_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tags_panel.custom_minimum_size = Vector2(0, 56)
 	tags_panel.add_theme_stylebox_override("panel", UITheme.make_parchment_slip_style(10, 5))
@@ -1756,6 +1774,9 @@ func _show_main_menu_immediate() -> void:
 		_morning_letters_modal.visible = false
 	if _story_letter_modal != null:
 		_story_letter_modal.visible = false
+	if _tutorial_overlay != null:
+		_tutorial_overlay.visible = false
+		_tutorial_overlay.current_step = TutorialOverlay.Step.NONE
 	_main_menu.refresh_save_state()
 
 func _on_menu_continue() -> void:
@@ -2293,6 +2314,7 @@ func _start_new_game_state() -> void:
 	day = 1
 	story_act = StoryCampaign.ACT_1
 	story_intro_seen = false
+	tutorial_completed = false
 	story_milestones.clear()
 	story_choices.clear()
 	cat_affinity = 0
@@ -2396,6 +2418,7 @@ func _save_current_game() -> void:
 		"story_day": day,
 		"story_act": StoryCampaign.serialize_act(story_act),
 		"story_intro_seen": story_intro_seen,
+		"tutorial_completed": tutorial_completed,
 		"story_milestones": story_milestones,
 		"story_choices": story_choices,
 		"cat_affinity": cat_affinity,
@@ -2446,6 +2469,8 @@ func _load_from_save() -> void:
 	day = maxi(1, int(data.get("story_day", data.get("day", 1))))
 	story_act = StoryCampaign.deserialize_act(data.get("story_act", null), day)
 	story_intro_seen = bool(data.get("story_intro_seen", true))
+	# Default to true so existing saves without this field never trigger the onboarding tutorial
+	tutorial_completed = bool(data.get("tutorial_completed", true))
 	cat_affinity = maxi(0, int(data.get("cat_affinity", 0)))
 	town_affinity = maxi(0, int(data.get("town_affinity", 0)))
 	cat_daily_bonus_claimed = bool(data.get("cat_daily_bonus_claimed", false))
@@ -2615,6 +2640,18 @@ func _on_weather_changed(weather_id: String) -> void:
 		_cat_anim.set_storm_mode(stormy, shop_sz)
 	if _in_gameplay:
 		_recalculate_circuit(false)
+
+func _on_lightning_flashed() -> void:
+	if not is_inside_tree() or not _in_gameplay:
+		return
+	var delay: float = randf_range(0.35, 0.80)
+	var t := get_tree().create_timer(delay)
+	t.timeout.connect(func() -> void:
+		if not is_inside_tree() or not _in_gameplay:
+			return
+		if _shop_atmo != null and _shop_atmo.is_stormy() and audio != null:
+			audio.play_sfx("thunder")
+	)
 
 # ==================== RUNE CRAFTING & INTERACTION ====================
 
@@ -2791,10 +2828,20 @@ func _recalculate_circuit(check_new_link_sfx: bool) -> void:
 		var cur_packets: int = int(last_eval["packets"].size())
 		if cur_packets > prev_packets:
 			audio.play_sfx("connect")
+			if _customer_anim != null:
+				_customer_anim.play_curious_nod()
 		if (any_new_connection or cur_packets > prev_packets) and _cat_anim != null:
 			_cat_anim.react_to_magic_sparks()
 
 	_rebuild_output_tags()
+
+	# Advance onboarding tutorial automatically as the player builds their first scroll
+	if _tutorial_overlay != null and _tutorial_overlay.is_active():
+		var eval_props: Dictionary = last_eval.get("props", {})
+		if _tutorial_overlay.current_step == TutorialOverlay.Step.PLACE_SOURCE and bool(eval_props.get("has_source", false)):
+			_tutorial_overlay.advance_to_step(TutorialOverlay.Step.CONNECT_CHAIN)
+		elif _tutorial_overlay.current_step == TutorialOverlay.Step.CONNECT_CHAIN and bool(eval_props.get("has_effect", false)):
+			_tutorial_overlay.advance_to_step(TutorialOverlay.Step.TEST_SCROLL)
 
 func _make_path_signature(path: Array) -> String:
 	if path.is_empty():
@@ -2855,6 +2902,8 @@ func _on_test_pressed() -> void:
 	for t in tags:
 		names.append(String(t["text"]))
 	_show_toast("Проверка свитка: " + ", ".join(names), UITheme.COL_CYAN)
+	if _tutorial_overlay != null and _tutorial_overlay.is_active() and _tutorial_overlay.current_step == TutorialOverlay.Step.TEST_SCROLL:
+		_tutorial_overlay.advance_to_step(TutorialOverlay.Step.SELL_SCROLL)
 
 func _show_toast(msg: String, border_col: Color) -> void:
 	_test_toast_lbl.text = msg
@@ -2866,6 +2915,8 @@ func _show_toast(msg: String, border_col: Color) -> void:
 func _on_sell_pressed() -> void:
 	if current_customer.is_empty() or _is_selling:
 		return
+	if _tutorial_overlay != null and _tutorial_overlay.is_active():
+		_tutorial_overlay.finish_tutorial()
 	_is_selling = true
 	_test_btn.disabled = true
 	_sell_btn.disabled = true
@@ -2907,7 +2958,7 @@ func _on_sell_pressed() -> void:
 		# Counter Tier 3: Samovar & Phoenix Quill (+15% scroll base value)
 		if t_counter >= 3:
 			mult += 0.15
-		# Cat Bed Tiers + Cat Affinity purr tips on great scrolls
+		# Cat Bed Tiers + Cat Affinity + Cat Toy purr tips on great scrolls
 		if grade == "great":
 			if t_cat >= 4:
 				mult += 0.35
@@ -2915,21 +2966,39 @@ func _on_sell_pressed() -> void:
 				mult += 0.25
 			elif t_cat >= 2:
 				mult += 0.15
+			if bool(shop_upgrades.get("decor_cat_toy", false)):
+				mult += 0.10
 			if cat_affinity >= 7:
 				mult += 0.10
 			elif cat_affinity >= 3:
 				mult += 0.05
 			mult += night_tip_bonus
-		mult = minf(mult, 2.15)
+		mult = minf(mult, 2.25)
 		earned = int(round(float(earned) * mult))
 		# Lighting Tier 3: Crystal chandelier (+10% rep on clean scrolls)
 		if t_light >= 3 and outcome_kind == "great" and rep_delta > 0.0:
 			rep_delta = snappedf(rep_delta * 1.10, 0.05)
+		# Silver Ink: +12% rep and +6 gold on successful scrolls
+		if bool(shop_upgrades.get("silver_ink", false)):
+			earned += 6
+			if rep_delta > 0.0:
+				rep_delta = snappedf(rep_delta * 1.12, 0.05)
+		# Elemental Synergy bonus (+6 gold per synergy, +8 extra with Brass Rune Compass)
+		var syn_cnt: int = int(props.get("synergy_count", 0))
+		if syn_cnt > 0:
+			var per_syn: int = 14 if bool(shop_upgrades.get("rune_compass", false)) else 6
+			var syn_gold: int = syn_cnt * per_syn
+			earned += syn_gold
+			res["story"] = String(res["story"]) + "\n✦ Синергия стихий (+%d зол.)" % syn_gold
 		# Standalone decor bonuses
 		if bool(shop_upgrades.get("decor_banners", false)):
 			earned += 3
 		if bool(shop_upgrades.get("decor_rug", false)) or bool(shop_upgrades.get("interior_hearth_rug", false)):
 			earned += 5
+		if bool(shop_upgrades.get("decor_terrarium", false)):
+			earned += 4
+		if bool(shop_upgrades.get("decor_windchime", false)) and _shop_atmo != null and (_shop_atmo.current_weather == ShopAtmosphere.WEATHER_RAIN or _shop_atmo.is_stormy()):
+			earned += 4
 		if _shop_atmo.is_stormy() and (int(props.get("water", 0)) >= 1 or int(props.get("electric", 0)) >= 1 or bool(props.get("storm_charged", false))):
 			earned += 10
 			res["story"] = String(res["story"]) + "\n⛈ Грозовое усиление (+10 зол.)"
@@ -3017,6 +3086,8 @@ func _on_sell_pressed() -> void:
 		SaveManager.trigger_haptic(45)
 		if grade == "great" or grade == "partial":
 			audio.play_sfx("coin")
+			if grade == "great" and _cat_anim != null:
+				_cat_anim.celebrate_great_sale()
 		else:
 			audio.play_sfx("fail")
 		_update_hud()
@@ -3252,6 +3323,19 @@ func _begin_next_morning(keep_night_buffs: bool) -> void:
 			_show_toast("✦ Ночной знак: " + night_buff_note, UITheme.COL_GOLD)
 	)
 
+func _start_onboarding_tutorial() -> void:
+	if _tutorial_overlay == null or tutorial_completed:
+		return
+	var targets := {
+		"bubble": _bubble_wrap,
+		"tray": _tray_scroll,
+		"grid": _grid_container,
+		"tags": _tags_panel,
+		"test_btn": _test_btn,
+		"sell_btn": _sell_btn,
+	}
+	_tutorial_overlay.start_tutorial(targets)
+
 func _on_story_letter_dismissed(tag: String) -> void:
 	audio.play_sfx("paper")
 	SaveManager.trigger_haptic(20)
@@ -3260,6 +3344,13 @@ func _on_story_letter_dismissed(tag: String) -> void:
 		_save_current_game()
 		_hands_anim.play_unroll_parchment(_grid_container.get_global_rect())
 		_load_next_customer(true)
+		if not tutorial_completed:
+			var ttw := create_tween()
+			ttw.tween_interval(0.75)
+			ttw.tween_callback(func() -> void:
+				if _in_gameplay and not tutorial_completed:
+					_start_onboarding_tutorial()
+			)
 	elif tag == "act_transition":
 		if not _pending_morning_letters.is_empty() and _morning_letters_modal != null:
 			var letters_copy: Array[Dictionary] = _pending_morning_letters.duplicate()
@@ -3362,3 +3453,12 @@ func _update_hud() -> void:
 			_shop_atmo.set_weather(ev_weather)
 		else:
 			_shop_atmo.set_day_phase(day)
+		var total_c: int = _get_customers_per_day()
+		var tod: String = ShopAtmosphere.TIME_DAY
+		if _day_summary_pending or (_nocturnal_modal != null and _nocturnal_modal.visible):
+			tod = ShopAtmosphere.TIME_NIGHT
+		elif customers_served_today >= maxi(1, total_c - 1):
+			tod = ShopAtmosphere.TIME_NIGHT
+		elif customers_served_today >= maxi(1, total_c - 2):
+			tod = ShopAtmosphere.TIME_EVENING
+		_shop_atmo.set_time_of_day(tod)
